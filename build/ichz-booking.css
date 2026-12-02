@@ -16,3 +16,577 @@
   border-bottom-right-radius: 6px;
 }
 
+.ichronoz .ichz-fallback-availability {
+  max-width: 64rem;
+  margin: 0 auto 1.5rem;
+  color: #334155;
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  border-radius: 1rem;
+  box-shadow: 0 12px 32px rgba(15, 23, 42, 0.08);
+}
+
+.ichronoz .ichz-fallback-availability__hotel {
+  display: flex;
+  margin-bottom: 1rem;
+  padding-bottom: 1rem;
+  align-items: center;
+  gap: 0.75rem;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.ichronoz .ichz-fallback-availability__empty {
+  background: var(--ichz-color-warning-subtle, var(--bs-warning-bg-subtle, #fff3cd));
+  border-color: var(--ichz-color-warning-border, var(--bs-warning-border-subtle, #ffecb5));
+}
+
+.ichronoz .ichz-fallback-availability__empty .ichz-feedback-state__message {
+  font-size: 0.78rem;
+}
+
+.ichronoz .ichz-fallback-availability__guidance, .ichronoz .ichz-fallback-availability__selection {
+  display: flex;
+  margin: 0.75rem 0 1rem;
+  padding: 0.8rem 0.9rem;
+  align-items: center;
+  gap: 0.7rem;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 0.75rem;
+}
+
+.ichronoz .ichz-fallback-availability__guidance > i {
+  color: var(--bs-primary, #0d6efd);
+}
+
+.ichronoz .ichz-fallback-availability__guidance div, .ichronoz .ichz-fallback-availability__selection div {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+}
+
+.ichronoz .ichz-fallback-availability__guidance strong {
+  color: #0f172a;
+  font-size: 0.8rem;
+}
+
+.ichronoz .ichz-fallback-availability__guidance span, .ichronoz .ichz-fallback-availability__selection span {
+  color: #64748b;
+  font-size: 0.72rem;
+}
+
+.ichronoz .ichz-fallback-availability__selection {
+  background: #effdf5;
+  border-color: #bbf7d0;
+}
+
+.ichronoz .ichz-fallback-availability__selection-icon {
+  display: grid;
+  flex: 0 0 2rem;
+  width: 2rem;
+  height: 2rem;
+  place-items: center;
+  color: #fff;
+  background: #16a34a;
+  border-radius: 50%;
+  font-size: 0.7rem;
+}
+
+.ichronoz .ichz-fallback-availability__selection small {
+  color: #15803d;
+  font-size: 0.65rem;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.ichronoz .ichz-fallback-availability__selection strong {
+  display: flex;
+  margin: 0.15rem 0;
+  align-items: center;
+  gap: 0.4rem;
+  color: #14532d;
+  font-size: 0.8rem;
+}
+
+.ichronoz .ichz-fallback-availability__selection strong i {
+  font-size: 0.6rem;
+}
+
+.ichronoz .ichz-fallback-availability__navigator {
+  display: grid;
+  grid-template-columns: minmax(5.5rem, auto) minmax(0, 1fr) minmax(5.5rem, auto);
+  margin-bottom: 0.65rem;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.ichronoz .ichz-fallback-availability__navigator > div {
+  text-align: center;
+}
+
+.ichronoz .ichz-fallback-availability__navigator small, .ichronoz .ichz-fallback-availability__navigator strong {
+  display: block;
+}
+
+.ichronoz .ichz-fallback-availability__navigator small {
+  color: #94a3b8;
+  font-size: 0.62rem;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.ichronoz .ichz-fallback-availability__navigator strong {
+  color: #0f172a;
+  font-size: 0.9rem;
+}
+
+.ichronoz .ichz-fallback-availability__navigator button {
+  min-height: 2.5rem;
+  padding: 0.45rem 0.7rem;
+  color: #475569;
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  border-radius: 0.65rem;
+  font-size: 0.7rem;
+  font-weight: 700;
+}
+
+.ichronoz .ichz-fallback-availability__navigator button:hover {
+  color: var(--bs-primary, #0d6efd);
+  background: rgba(var(--bs-primary-rgb, 13, 110, 253), 0.05);
+  border-color: rgba(var(--bs-primary-rgb, 13, 110, 253), 0.35);
+}
+
+.ichronoz .ichz-fallback-availability__calendar {
+  overflow: hidden;
+  border: 1px solid #e2e8f0;
+  border-radius: 0.75rem;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8);
+}
+
+.ichronoz .ichz-fallback-availability__months {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.ichronoz .ichz-fallback-availability__month {
+  min-width: 0;
+  padding: 0.9rem;
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  border-radius: 0.875rem;
+  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.05);
+}
+
+.ichronoz .ichz-fallback-availability__month h3 {
+  margin: 0 0 0.75rem;
+  color: #0f172a;
+  font-size: 0.88rem;
+  font-weight: 800;
+  text-align: center;
+}
+
+.ichronoz .ichz-fallback-availability__weekdays, .ichronoz .ichz-fallback-availability__days {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+}
+
+.ichronoz .ichz-fallback-availability__weekdays {
+  margin-bottom: 0.3rem;
+}
+
+.ichronoz .ichz-fallback-availability__weekdays span {
+  padding: 0.25rem 0;
+  color: #94a3b8;
+  font-size: 0.6rem;
+  font-weight: 800;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+.ichronoz .ichz-fallback-availability__days {
+  row-gap: 0.18rem;
+}
+
+.ichronoz .ichz-fallback-availability__days .ichz-cal-cell {
+  position: relative;
+  display: grid;
+  width: 100%;
+  min-width: 0;
+  min-height: var(--ichz-cal-cell-height, 44px);
+  padding: 0;
+  place-items: center;
+  color: #334155;
+  background: transparent;
+  border: 0;
+  border-radius: 0.55rem;
+  font-size: 0.72rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.ichronoz .ichz-fallback-availability__days .ichz-cal-cell:hover:not(:disabled) {
+  color: var(--bs-primary, #0d6efd);
+  background: rgba(var(--bs-primary-rgb, 13, 110, 253), 0.08);
+}
+
+.ichronoz .ichz-fallback-availability__days .ichz-cal-cell:focus-visible {
+  z-index: 2;
+  outline: 3px solid rgba(var(--bs-primary-rgb, 13, 110, 253), 0.22);
+  outline-offset: 1px;
+}
+
+.ichronoz .ichz-fallback-availability__days .ichz-cal-cell > i {
+  position: absolute;
+  bottom: 0.3rem;
+  width: 0.25rem;
+  height: 0.25rem;
+  background: #22c55e;
+  border-radius: 50%;
+}
+
+.ichronoz .ichz-fallback-availability__days .ichz-cal-cell.is-unavailable {
+  color: #cbd5e1;
+  cursor: not-allowed;
+  text-decoration: line-through;
+}
+
+.ichronoz .ichz-fallback-availability__days .ichz-cal-cell.is-blank {
+  cursor: default;
+}
+
+.ichronoz .ichz-fallback-availability__days .ichz-cal-cell.is-today:not(.range-start):not(.range-end) {
+  box-shadow: inset 0 0 0 1px #94a3b8;
+}
+
+.ichronoz .ichz-fallback-availability__days .ichz-cal-cell.in-range {
+  color: var(--bs-primary, #0d6efd);
+  background: var(--ichz-cal-range-bg, #e7f1ff);
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.ichronoz .ichz-fallback-availability__days .ichz-cal-cell.range-start, .ichronoz .ichz-fallback-availability__days .ichz-cal-cell.range-end {
+  z-index: 1;
+  color: #fff;
+  background: var(--ichz-cal-highlight, #0d6efd);
+  border-radius: 50%;
+  box-shadow: 0 4px 10px rgba(var(--bs-primary-rgb, 13, 110, 253), 0.25);
+}
+
+.ichronoz .ichz-fallback-availability__days .ichz-cal-cell.range-start > i, .ichronoz .ichz-fallback-availability__days .ichz-cal-cell.range-end > i {
+  background: #fff;
+}
+
+.ichronoz .ichz-fallback-availability__legend {
+  display: flex;
+  margin-top: 0.7rem;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  color: #64748b;
+  font-size: 0.66rem;
+}
+
+.ichronoz .ichz-fallback-availability__legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.ichronoz .ichz-fallback-availability__legend i {
+  display: inline-block;
+  width: 0.55rem;
+  height: 0.55rem;
+  border-radius: 50%;
+}
+
+.ichronoz .ichz-fallback-availability__legend .is-available {
+  background: #22c55e;
+}
+
+.ichronoz .ichz-fallback-availability__legend .is-selected {
+  background: var(--ichz-cal-highlight, #0d6efd);
+}
+
+.ichronoz .ichz-fallback-availability__legend .is-unavailable {
+  background: #cbd5e1;
+}
+
+.ichronoz .ichz-fallback-availability__action {
+  display: flex;
+  margin-top: 1rem;
+  justify-content: flex-end;
+}
+
+.ichronoz .ichz-fallback-availability__action .btn {
+  display: inline-flex;
+  min-height: 2.75rem;
+  padding: 0.6rem 1rem;
+  align-items: center;
+  gap: 0.5rem;
+  border-radius: 0.7rem;
+  font-size: 0.8rem;
+  font-weight: 800;
+  box-shadow: 0 5px 14px rgba(var(--bs-primary-rgb, 13, 110, 253), 0.2);
+}
+
+@media (max-width: 575.98px) {
+  .ichronoz .ichz-fallback-availability {
+    padding: 0.75rem !important;
+    border-radius: 0.75rem;
+  }
+
+  .ichronoz .ichz-fallback-availability__empty {
+    padding: 0.8rem;
+  }
+
+  .ichronoz .ichz-fallback-availability__empty-icon {
+    flex-basis: 2.35rem;
+    width: 2.35rem;
+    height: 2.35rem;
+  }
+
+  .ichronoz .ichz-fallback-availability__navigator {
+    grid-template-columns: 2.5rem minmax(0, 1fr) 2.5rem;
+  }
+
+  .ichronoz .ichz-fallback-availability__navigator button {
+    width: 2.5rem;
+    padding: 0;
+    overflow: hidden;
+    color: transparent;
+    font-size: 0;
+  }
+
+  .ichronoz .ichz-fallback-availability__navigator button i {
+    color: #475569;
+    font-size: 0.7rem;
+  }
+
+  .ichronoz .ichz-fallback-availability__months {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .ichronoz .ichz-fallback-availability__month.is-next-month {
+    display: none;
+  }
+
+  .ichronoz .ichz-fallback-availability__month {
+    padding: 0.65rem;
+  }
+
+  .ichronoz .ichz-fallback-availability__legend {
+    gap: 0.65rem;
+  }
+
+  .ichronoz .ichz-fallback-availability__action .btn {
+    width: 100%;
+    justify-content: center;
+  }
+}
+
+/* Clean, low-noise calendar presentation. */
+.ichronoz .ichz-fallback-availability {
+  max-width: 60rem;
+  border-color: #edf0f4;
+  border-radius: 0.75rem;
+  box-shadow: none;
+}
+
+.ichronoz .ichz-fallback-availability__empty {
+  padding: 0.25rem 0 1rem;
+  align-items: center;
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid #edf0f4;
+  border-radius: 0;
+}
+
+.ichronoz .ichz-fallback-availability__empty-icon {
+  flex-basis: 2.4rem;
+  width: 2.4rem;
+  height: 2.4rem;
+  color: #64748b;
+  background: #f1f5f9;
+  border-radius: 50%;
+  box-shadow: none;
+  font-size: 0.95rem;
+}
+
+.ichronoz .ichz-fallback-availability__eyebrow {
+  color: #64748b;
+  font-size: 0.6rem;
+}
+
+.ichronoz .ichz-fallback-availability__empty h2 {
+  color: #0f172a;
+  font-size: 0.95rem;
+}
+
+.ichronoz .ichz-fallback-availability__message, .ichronoz .ichz-fallback-availability__message p {
+  color: #64748b;
+  font-size: 0.74rem;
+}
+
+.ichronoz .ichz-fallback-availability__guidance, .ichronoz .ichz-fallback-availability__selection {
+  margin: 0.65rem 0 1.15rem;
+  padding: 0.65rem 0.75rem;
+  background: #f8fafc;
+  border: 0;
+  border-radius: 0.5rem;
+}
+
+.ichronoz .ichz-fallback-availability__selection {
+  background: #f0fdf4;
+}
+
+.ichronoz .ichz-fallback-availability__selection-icon {
+  flex-basis: 1.75rem;
+  width: 1.75rem;
+  height: 1.75rem;
+  font-size: 0.6rem;
+}
+
+.ichronoz .ichz-fallback-availability__navigator {
+  margin-bottom: 0.75rem;
+}
+
+.ichronoz .ichz-fallback-availability__navigator small {
+  display: none;
+}
+
+.ichronoz .ichz-fallback-availability__navigator strong {
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.ichronoz .ichz-fallback-availability__navigator button {
+  min-height: 2.2rem;
+  padding: 0.35rem 0.6rem;
+  background: transparent;
+  border-color: transparent;
+  border-radius: 0.5rem;
+  font-size: 0.68rem;
+}
+
+.ichronoz .ichz-fallback-availability__navigator button:hover {
+  background: #f8fafc;
+  border-color: transparent;
+}
+
+.ichronoz .ichz-fallback-availability__months {
+  gap: 0;
+  overflow: hidden;
+  border: 1px solid #e8edf3;
+  border-radius: 0.65rem;
+}
+
+.ichronoz .ichz-fallback-availability__month {
+  padding: 1rem;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.ichronoz .ichz-fallback-availability__month + .ichz-fallback-availability__month {
+  border-left: 1px solid #edf0f4;
+}
+
+.ichronoz .ichz-fallback-availability__month h3 {
+  margin-bottom: 0.65rem;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.ichronoz .ichz-fallback-availability__weekdays span {
+  color: #a0aaba;
+  font-size: 0.56rem;
+  font-weight: 700;
+}
+
+.ichronoz .ichz-fallback-availability__days {
+  row-gap: 0.1rem;
+}
+
+.ichronoz .ichz-fallback-availability__days .ichz-cal-cell {
+  min-height: 3rem;
+  align-content: center;
+  gap: 0.08rem;
+  color: #334155;
+  border-radius: 0;
+  font-size: 0.7rem;
+  font-weight: 600;
+}
+
+.ichronoz .ichz-fallback-availability__days .ichz-cal-cell small {
+  max-width: 100%;
+  overflow: hidden;
+  color: #64748b;
+  font-size: 0.52rem;
+  font-weight: 700;
+  line-height: 1;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ichronoz .ichz-fallback-availability__days .ichz-cal-cell > i {
+  bottom: 0.22rem;
+  width: 0.2rem;
+  height: 0.2rem;
+}
+
+.ichronoz .ichz-fallback-availability__days .ichz-cal-cell.is-unavailable {
+  color: #cbd5e1;
+  text-decoration: none;
+}
+
+.ichronoz .ichz-fallback-availability__days .ichz-cal-cell.in-range {
+  border-radius: 0;
+}
+
+.ichronoz .ichz-fallback-availability__days .ichz-cal-cell.range-start, .ichronoz .ichz-fallback-availability__days .ichz-cal-cell.range-end {
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.ichronoz .ichz-fallback-availability__days .ichz-cal-cell.range-start small, .ichronoz .ichz-fallback-availability__days .ichz-cal-cell.range-end small {
+  color: rgba(255, 255, 255, 0.86);
+}
+
+.ichronoz .ichz-fallback-availability__legend {
+  margin-top: 0.6rem;
+  color: #94a3b8;
+  font-size: 0.62rem;
+}
+
+.ichronoz .ichz-fallback-availability__action {
+  margin-top: 0.75rem;
+}
+
+.ichronoz .ichz-fallback-availability__action .btn {
+  min-height: 2.5rem;
+  padding: 0.5rem 0.9rem;
+  border-radius: 0.5rem;
+  font-size: 0.74rem;
+  box-shadow: none;
+}
+
+@media (max-width: 575.98px) {
+  .ichronoz .ichz-fallback-availability {
+    border-right: 0;
+    border-left: 0;
+    border-radius: 0;
+  }
+
+  .ichronoz .ichz-fallback-availability__months {
+    border-radius: 0.5rem;
+  }
+
+  .ichronoz .ichz-fallback-availability__month {
+    padding: 0.75rem;
+  }
+}
+

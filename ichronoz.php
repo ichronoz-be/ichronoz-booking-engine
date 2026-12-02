@@ -3,7 +3,7 @@
 /**
  * Plugin Name: iChronoz Booking Engine
  * Description: Intelegent hotel booking engine by iChronoz
- * Version: 3.1.8
+ * Version: 3.1.9
  * Author: iChronoz
  */
 
@@ -27,6 +27,19 @@ function ichronoz_sanitize_room_group_layout($value)
     return in_array($value, array('small-image', 'regular-image', 'compact-table', 'promo-cards'), true)
         ? $value
         : 'small-image';
+}
+
+/** Clamp the grouped room sticky-header offset to a practical pixel range. */
+function ichronoz_sanitize_room_type_sticky_offset($value)
+{
+    return min(300, max(0, absint($value)));
+}
+
+/** Sanitize the mobile multi-booking floating-cart position. */
+function ichronoz_sanitize_flying_cart_position($value)
+{
+    $value = sanitize_key((string) $value);
+    return in_array($value, array('bottom-right', 'bottom-left'), true) ? $value : 'bottom-right';
 }
 
 /**
@@ -245,8 +258,13 @@ function ichronoz_enqueue_scripts()
     $panel_pos   = ($pos_right ? 'right:16px;' : 'left:16px;') . ($pos_bottom ? 'bottom:84px;' : 'top:84px;');
     $fab_transparent = get_option('ichronoz_fab_transparent', '0') === '1';
     $fab_border_color = get_option('ichronoz_fab_border_color', $btn_color ?: '#1566d1');
+    $room_hover_bg_color = sanitize_hex_color(get_option('ichronoz_room_hover_bg_color', '#e6e6e6')) ?: '#e6e6e6';
+    $font_scale_percent = ichronoz_sanitize_font_scale(get_option('ichronoz_font_scale_percent', 100));
+    $font_scale = number_format($font_scale_percent / 100, 2, '.', '');
+    $room_type_sticky_offset = ichronoz_sanitize_room_type_sticky_offset(get_option('ichronoz_room_type_sticky_offset', 0));
+    $room_type_sticky_offset_mobile = ichronoz_sanitize_room_type_sticky_offset(get_option('ichronoz_room_type_sticky_offset_mobile', 0));
     $critical_css =
-        '.ichronoz{--bs-primary:' . $btn_color . ';--bs-primary-rgb:' . $btn_color_rgb . ';}' .
+        '.ichronoz{--bs-primary:' . $btn_color . ';--bs-primary-rgb:' . $btn_color_rgb . ';--ichz-font-scale:' . $font_scale . ';--ichz-room-hover-bg-color:' . $room_hover_bg_color . ';--ichz-room-type-sticky-offset:' . $room_type_sticky_offset . 'px;--ichz-room-type-sticky-offset-mobile:' . $room_type_sticky_offset_mobile . 'px;}' .
         '.ichronoz-fab-wrapper{position:fixed;' . $wrapper_pos . 'z-index:999999}' .
         ($fab_transparent
             ? '.ichronoz-fab-button{background:transparent !important;color:' . $fab_border_color . ' !important;border:2px solid ' . $fab_border_color . ' !important}'
@@ -308,15 +326,13 @@ function ichronoz_enqueue_scripts()
     }
     $selected_day_color = get_option('ichronoz_selected_day_color', '#0071c2');
     $search_button_color = get_option('ichronoz_search_button_color', '#1566d1');
-    $room_hover_bg_color = get_option('ichronoz_room_hover_bg_color', '#e6e6e6');
     $secondary_color = get_option('ichronoz_secondary_color', '#6c757d');
     $success_color = get_option('ichronoz_success_color', '#198754');
     $warning_color = get_option('ichronoz_warning_color', '#ffc107');
     $link_color = get_option('ichronoz_link_color', '');
     $api_value = get_option('ichronoz_api_value', 'xxxxx');
     $booking_path = get_option('ichronoz_booking_path', '/index.php/book');
-    $loading_message = get_option('ichronoz_loading_message', 'Searching for the best rate within your requested period: {fromLong} - {toShort}');
-    $spinner_url = get_option('ichronoz_spinner_url', '/wp-admin/images/spinner.gif');
+    $loading_message = get_option('ichronoz_loading_message', 'Searching for the best rate within your requested period');
     $calendar_range_bg = get_option('ichronoz_calendar_range_bg', '#e3f2ff');
     $promo_nudge_config = array(
         'enabled' => get_option('ichronoz_promo_nudge_enabled', '0') === '1',
@@ -412,8 +428,15 @@ function ichronoz_enqueue_scripts()
         $gradient_colors = array_slice($gradient_colors, 0, 4);
     }
 
+    $api_base = defined('ICHRONOZ_API_BASE')
+        ? esc_url_raw((string) ICHRONOZ_API_BASE)
+        : 'https://api.ichronoz.net';
+    if ($api_base === '') {
+        $api_base = 'https://api.ichronoz.net';
+    }
+
     wp_localize_script('ichronoz-react-app', 'ichronozSettings', array(
-        'apiBase' => 'https://api.ichronoz.net',
+        'apiBase' => untrailingslashit($api_base),
         'debugEnabled' => defined('WP_DEBUG') && WP_DEBUG,
         'layout' => $layout_option,
         'selectedDayColor' => $selected_day_color,
@@ -421,6 +444,7 @@ function ichronoz_enqueue_scripts()
         'roomHoverBgColor' => $room_hover_bg_color,
         'roomCardType' => get_option('ichronoz_room_card_type', 'default'),
         'roomGroupLayout' => $room_group_layout,
+        'flyingCartPosition' => ichronoz_sanitize_flying_cart_position(get_option('ichronoz_flying_cart_position', 'bottom-right')),
         'roomDetails' => $grouped_room_details,
         'autoSearchOnDateApply' => (bool) absint(get_option('ichronoz_auto_search_on_date_apply', '0')),
         'optionalServicesDisplay' => ichronoz_sanitize_optional_services_display(
@@ -433,7 +457,6 @@ function ichronoz_enqueue_scripts()
         'apiValue' => $api_value,
         'bookingPath' => $booking_path,
         'loadingMessage' => $loading_message,
-        'spinnerUrl' => $spinner_url,
         'calendarRangeBg' => $calendar_range_bg,
         'bookingPageScript' => $booking_enabled ? $booking_script : '',
         'detailPageScript' => $detail_enabled ? $detail_script : '',
@@ -468,6 +491,14 @@ function ichronoz_shortcode()
     return '<div class="ichronoz"><div data-ichronoz-mount="search"></div></div>';
 }
 
+function ichronoz_sanitize_font_scale($value)
+{
+    $scale = absint($value);
+    if ($scale < 80) return 80;
+    if ($scale > 130) return 130;
+    return $scale;
+}
+
 function ichronoz_register_settings()
 {
     add_option('ichronoz_form_layout', 'vertical');
@@ -484,10 +515,15 @@ function ichronoz_register_settings()
     add_option('ichronoz_success_color', '#198754');
     add_option('ichronoz_warning_color', '#ffc107');
     add_option('ichronoz_link_color', '');
+    add_option('ichronoz_font_scale_percent', 100);
     add_option('ichronoz_api_value', 'xxxxx');
     add_option('ichronoz_booking_path', '/index.php/book');
-    add_option('ichronoz_loading_message', 'Searching for the best rate within your requested period: {fromLong} - {toShort}');
-    add_option('ichronoz_spinner_url', '/wp-admin/images/spinner.gif');
+    $legacy_loading_message = 'Searching for the best rate within your requested period: {fromLong} - {toShort}';
+    $default_loading_message = 'Searching for the best rate within your requested period';
+    add_option('ichronoz_loading_message', $default_loading_message);
+    if (get_option('ichronoz_loading_message', $default_loading_message) === $legacy_loading_message) {
+        update_option('ichronoz_loading_message', $default_loading_message);
+    }
     add_option('ichronoz_calendar_range_bg', '#e3f2ff');
     add_option('ichronoz_fab_position', 'bottom-right');
     // Floating button transparency toggle
@@ -509,6 +545,9 @@ function ichronoz_register_settings()
     add_option('ichronoz_room_card_type', 'default');
     // Grouped room layout (small-image | regular-image | compact-table | promo-cards)
     add_option('ichronoz_room_group_layout', 'small-image');
+    add_option('ichronoz_room_type_sticky_offset', 0);
+    add_option('ichronoz_room_type_sticky_offset_mobile', 0);
+    add_option('ichronoz_flying_cart_position', 'bottom-right');
     // Optional sections shown inside each grouped rate card.
     add_option('ichronoz_grouped_room_details', array_keys(ichronoz_get_grouped_room_detail_options()));
     add_option('ichronoz_optional_services_display', 'legacy');
@@ -546,7 +585,6 @@ function ichronoz_register_settings()
     register_setting('ichronoz_general_group', 'ichronoz_api_value');
     register_setting('ichronoz_general_group', 'ichronoz_booking_path');
     register_setting('ichronoz_general_group', 'ichronoz_loading_message');
-    register_setting('ichronoz_general_group', 'ichronoz_spinner_url');
     register_setting('ichronoz_general_group', 'ichronoz_fab_position');
     register_setting('ichronoz_general_group', 'ichronoz_fab_transparent');
     register_setting('ichronoz_general_group', 'ichronoz_fab_border_color');
@@ -562,6 +600,9 @@ function ichronoz_register_settings()
             'default' => 'small-image',
         )
     );
+    register_setting('ichronoz_general_group', 'ichronoz_room_type_sticky_offset', array('sanitize_callback' => 'ichronoz_sanitize_room_type_sticky_offset'));
+    register_setting('ichronoz_general_group', 'ichronoz_room_type_sticky_offset_mobile', array('sanitize_callback' => 'ichronoz_sanitize_room_type_sticky_offset'));
+    register_setting('ichronoz_general_group', 'ichronoz_flying_cart_position', array('sanitize_callback' => 'ichronoz_sanitize_flying_cart_position'));
     register_setting('ichronoz_general_group', 'ichronoz_promo_nudge_enabled', array('sanitize_callback' => 'absint'));
     register_setting('ichronoz_general_group', 'ichronoz_promo_nudge_minimum_searches', array('sanitize_callback' => 'ichronoz_sanitize_promo_minimum_searches'));
     register_setting('ichronoz_general_group', 'ichronoz_promo_nudge_minimum_seconds', array('sanitize_callback' => 'ichronoz_sanitize_promo_minimum_seconds'));
@@ -627,6 +668,15 @@ function ichronoz_register_settings()
     register_setting('ichronoz_ui_group', 'ichronoz_link_color');
     register_setting('ichronoz_ui_group', 'ichronoz_calendar_range_bg');
     register_setting('ichronoz_ui_group', 'ichronoz_gradient_colors');
+    register_setting(
+        'ichronoz_ui_group',
+        'ichronoz_font_scale_percent',
+        array(
+            'type' => 'integer',
+            'sanitize_callback' => 'ichronoz_sanitize_font_scale',
+            'default' => 100,
+        )
+    );
     // New UI options for button rounding
     register_setting('ichronoz_ui_group', 'ichronoz_btn_rounded');
     register_setting('ichronoz_ui_group', 'ichronoz_btn_radius');
@@ -963,6 +1013,40 @@ function ichronoz_settings_page()
                         </td>
                     </tr>
                     <tr valign="top">
+                        <th scope="row">Multi Flying Cart Position
+                            <span class="ichz-help" aria-label="Help"><span class="dashicons dashicons-editor-help"></span>
+                                <span class="ichz-tip">Choose the mobile screen corner used by the multi-booking floating cart button.</span>
+                            </span>
+                        </th>
+                        <td>
+                            <?php $flying_cart_position = ichronoz_sanitize_flying_cart_position(get_option('ichronoz_flying_cart_position', 'bottom-right')); ?>
+                            <select name="ichronoz_flying_cart_position">
+                                <option value="bottom-right" <?php selected($flying_cart_position, 'bottom-right'); ?>>Bottom right</option>
+                                <option value="bottom-left" <?php selected($flying_cart_position, 'bottom-left'); ?>>Bottom left</option>
+                            </select>
+                            <p class="description">Mobile multi-booking only. Default: <code>bottom-right</code>.</p>
+                        </td>
+                    </tr>
+                    <tr valign="top" class="ichz-room-group-layout-row" style="<?php echo $room_view === 'room' ? '' : 'display:none;'; ?>">
+                        <th scope="row">Sticky Room Type Offset
+                            <span class="ichz-help" aria-label="Help"><span class="dashicons dashicons-editor-help"></span>
+                                <span class="ichz-tip">Set this to the height of your website's sticky header so room-type headings remain visible below it. The WordPress admin bar is added automatically.</span>
+                            </span>
+                        </th>
+                        <td>
+                            <label>
+                                Desktop
+                                <input type="number" name="ichronoz_room_type_sticky_offset" value="<?php echo esc_attr(ichronoz_sanitize_room_type_sticky_offset(get_option('ichronoz_room_type_sticky_offset', 0))); ?>" min="0" max="300" step="1" class="small-text" /> px
+                            </label>
+                            <span style="display:inline-block; width:16px;"></span>
+                            <label>
+                                Mobile
+                                <input type="number" name="ichronoz_room_type_sticky_offset_mobile" value="<?php echo esc_attr(ichronoz_sanitize_room_type_sticky_offset(get_option('ichronoz_room_type_sticky_offset_mobile', 0))); ?>" min="0" max="300" step="1" class="small-text" /> px
+                            </label>
+                            <p class="description">Default: <code>0px</code>. Enter only the website header height; logged-in admin bar height is handled automatically.</p>
+                        </td>
+                    </tr>
+                    <tr valign="top">
                         <th scope="row">Form Layout <span class="ichz-help" aria-label="Help"><span class="dashicons dashicons-editor-help"></span><span class="ichz-tip">Choose vertical or horizontal layout for the search form.</span></span></th>
                         <td>
                             <select name="ichronoz_form_layout">
@@ -1214,19 +1298,10 @@ function ichronoz_settings_page()
                     <tr valign="top">
                         <th scope="row">Loading Message (Booking Page) <span class="ichz-help" aria-label="Help"><span class="dashicons dashicons-editor-help"></span><span class="ichz-tip">Shown while searching on booking page. Supports {fromLong}/{toShort} placeholders.</span></span></th>
                         <td>
-                            <input type="text" name="ichronoz_loading_message" value="<?php echo esc_attr(get_option('ichronoz_loading_message', 'Searching for the best rate within your requested period: {fromLong} - {toShort}')); ?>" class="regular-text" />
+                            <input type="text" name="ichronoz_loading_message" value="<?php echo esc_attr(get_option('ichronoz_loading_message', 'Searching for the best rate within your requested period')); ?>" class="regular-text" />
                             <p class="description">Use placeholders: {fromLong}, {fromShort}, {toLong}, {toShort}. Default:
-                                <code>Searching for the best rate within your requested period: {fromLong} - {toShort}</code>
-                                <a href="#" class="button-link" onclick="event.preventDefault(); var i=this.parentNode.previousElementSibling; if(i){ i.value='Searching for the best rate within your requested period: {fromLong} - {toShort}'; }">Reset</a>
-                            </p>
-                        </td>
-                    </tr>
-                    <tr valign="top">
-                        <th scope="row">Loading Spinner URL <span class="ichz-help" aria-label="Help"><span class="dashicons dashicons-editor-help"></span><span class="ichz-tip">URL to a loading indicator image shown during search.</span></span></th>
-                        <td>
-                            <input type="text" name="ichronoz_spinner_url" value="<?php echo esc_attr(get_option('ichronoz_spinner_url', '/wp-admin/images/spinner.gif')); ?>" class="regular-text" />
-                            <p class="description">Absolute or site-relative URL to a loading indicator image. Default: <code>/wp-admin/images/spinner.gif</code>
-                                <a href="#" class="button-link" onclick="event.preventDefault(); var i=this.parentNode.previousElementSibling; if(i){ i.value='/wp-admin/images/spinner.gif'; }">Reset</a>
+                                <code>Searching for the best rate within your requested period</code>
+                                <a href="#" class="button-link" onclick="event.preventDefault(); var i=this.parentNode.previousElementSibling; if(i){ i.value='Searching for the best rate within your requested period'; }">Reset</a>
                             </p>
                         </td>
                     </tr>
@@ -1456,6 +1531,48 @@ function ichronoz_settings_page()
                     </tr>
                 <?php elseif ($active_tab === 'ui'): // UI Settings tab 
                 ?>
+                    <tr class="ichz-settings-section">
+                        <th colspan="2">
+                            <span class="ichz-settings-section__title">Typography</span>
+                            <span class="ichz-settings-section__description">Scale text consistently across search, booking, checkout, and modal components.</span>
+                        </th>
+                    </tr>
+                    <tr valign="top">
+                        <th scope="row">Font Size Scale
+                            <span class="ichz-help" aria-label="Help"><span class="dashicons dashicons-editor-help"></span>
+                                <span class="ichz-tip">Adjust the plugin base font size as a percentage. The safe supported range is 80% to 130%.</span>
+                            </span>
+                        </th>
+                        <td>
+                            <?php $font_scale_percent = ichronoz_sanitize_font_scale(get_option('ichronoz_font_scale_percent', 100)); ?>
+                            <div style="display:flex; align-items:center; gap:12px; max-width:520px;">
+                                <input
+                                    id="ichronoz_font_scale_range"
+                                    type="range"
+                                    min="80"
+                                    max="130"
+                                    step="5"
+                                    value="<?php echo esc_attr($font_scale_percent); ?>"
+                                    style="flex:1;"
+                                    aria-label="Font size scale"
+                                />
+                                <label style="display:flex; align-items:center; gap:4px;">
+                                    <input
+                                        id="ichronoz_font_scale_percent"
+                                        type="number"
+                                        name="ichronoz_font_scale_percent"
+                                        min="80"
+                                        max="130"
+                                        step="5"
+                                        value="<?php echo esc_attr($font_scale_percent); ?>"
+                                        class="small-text"
+                                    />
+                                    <span>%</span>
+                                </label>
+                            </div>
+                            <p class="description">Recommended default: <strong>100%</strong>. Use 90–95% for compact layouts or 105–115% for improved readability.</p>
+                        </td>
+                    </tr>
                     <tr class="ichz-settings-section">
                         <th colspan="2">
                             <span class="ichz-settings-section__title">Shape and detail header</span>
@@ -1697,6 +1814,18 @@ function ichronoz_settings_page()
                     }
                     roundCb.addEventListener('change', syncRound);
                     syncRound();
+                }
+
+                var fontScaleRange = document.getElementById('ichronoz_font_scale_range');
+                var fontScaleInput = document.getElementById('ichronoz_font_scale_percent');
+                if (fontScaleRange && fontScaleInput) {
+                    fontScaleRange.addEventListener('input', function() {
+                        fontScaleInput.value = fontScaleRange.value;
+                    });
+                    fontScaleInput.addEventListener('input', function() {
+                        var value = Math.min(130, Math.max(80, Number(fontScaleInput.value) || 100));
+                        fontScaleRange.value = value;
+                    });
                 }
             })();
         </script>

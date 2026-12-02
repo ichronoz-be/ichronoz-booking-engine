@@ -4,6 +4,24 @@ All notable changes to the Ichronoz plugin will be documented in this file.
 
 The format is based on Keep a Changelog, and this project adheres to Semantic Versioning when possible.
 
+## [3.1.9] - 2026-12-02
+
+### Changed
+- Updated ticket availability checks to track the selected visit date and show an accessible checking status while availability is being refreshed.
+- Reset selected ticket quantities, payment selection, and checkout state when the visit date changes.
+- Disabled checkout until availability has been confirmed for the current visit date and at least one valid ticket or service is selected.
+
+### Fixed
+- Prevented ticket bookings from continuing with stale availability after the visit date changes.
+- Clarified the empty state when no services are available for the selected visit date.
+
+## [3.1.8] - 2026-11-22
+
+### Changed
+- Improved the multi-room checkout flow, booking summary, policy presentation, and optional-service selection experience.
+- Refined booking results with clearer room grouping and responsive room-detail interactions.
+- Improved modal behavior and layouts on mobile devices.
+
 ## [3.1.7] - 2026-11-18
 
 ### Added
