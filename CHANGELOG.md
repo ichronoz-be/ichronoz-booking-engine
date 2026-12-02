@@ -4,6 +4,13 @@ All notable changes to the Ichronoz plugin will be documented in this file.
 
 The format is based on Keep a Changelog, and this project adheres to Semantic Versioning when possible.
 
+## [3.1.10] - 2026-12-02
+
+### Added
+- Added an optional `service_type` filter to `[ichronoz_booking_page]` and `[ichronoz_booking_multi]`, forwarded to the availability API through the `stn` parameter.
+- Added support for comma-separated `serviceTypeName` values in the booking shortcode filter.
+- Added the `service_type` filter to `[ichronoz_booking]`, allowing `stp` and `stn` to filter ticket availability independently.
+
 ## [3.1.9] - 2026-12-02
 
 ### Changed

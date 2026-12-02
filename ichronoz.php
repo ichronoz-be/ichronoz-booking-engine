@@ -3,7 +3,7 @@
 /**
  * Plugin Name: iChronoz Booking Engine
  * Description: Intelegent hotel booking engine by iChronoz
- * Version: 3.1.9
+ * Version: 3.1.10
  * Author: iChronoz
  */
 
@@ -1378,19 +1378,19 @@ function ichronoz_settings_page()
                                         <code id="sc-booking-page">[ichronoz_booking_page]</code>
                                         <button type="button" class="button button-small" data-copy-target="#sc-booking-page">Copy</button>
                                         <button type="button" class="button button-small" data-view-target="#sc-preview-booking-page" data-view-title="Booking Page Preview">Preview</button>
-                                        — Renders the booking list page.
+                                        — Renders the booking list page. Filter by API <code>serviceTypeName</code> with <code>[ichronoz_booking_page service_type="Room,Villa"]</code>.
                                     </li>
                                     <li>
                                         <code id="sc-booking-page-multi">[ichronoz_booking_multi]</code>
                                         <button type="button" class="button button-small" data-copy-target="#sc-booking-page-multi">Copy</button>
                                         <button type="button" class="button button-small" data-view-target="#sc-preview-booking-page-multi" data-view-title="Booking Multi Preview">Preview</button>
-                                        — Renders the booking list page with multi-room selection controls.
+                                        — Renders the booking list page with multi-room selection controls. Filter by API <code>serviceTypeName</code> with <code>[ichronoz_booking_multi service_type="Room,Villa"]</code>.
                                     </li>
                                     <li>
                                         <code id="sc-ticket-booking">[ichronoz_booking] / [ichronoz_booking type="activity-date"] / [ichronoz_booking type="activity-date,appointment-date"]</code>
                                         <button type="button" class="button button-small" data-copy-target="#sc-ticket-booking">Copy</button>
                                         <button type="button" class="button button-small" data-view-target="#sc-preview-ticket-booking" data-view-title="Ticket Booking Preview">Preview</button>
-                                        — Renders the booking page filtering by "type" with default "activity-date", example types: activity-date and appointment-date.
+                                        — Renders the booking page filtering by <code>type</code> with default <code>activity-date</code>. Filter by API <code>serviceTypeName</code> with <code>[ichronoz_booking type="activity-date" service_type="Spa,Tour"]</code>.
                                     </li>
                                 </ul>
                                 <div id="sc-preview-search-form" style="display:none;"><?php echo do_shortcode('[ichronoz_search_form]'); ?></div>
@@ -2112,32 +2112,60 @@ function ichronoz_handle_github_update()
 }
 
 /**
- * Shortcode: [ichronoz_booking_page]
+ * Normalize a comma-separated serviceTypeName filter for booking shortcodes.
+ *
+ * @param mixed $value Shortcode attribute value.
+ * @return string
+ */
+function ichronoz_sanitize_service_type_filter($value)
+{
+    $service_types = array_filter(array_map(
+        static function ($service_type) {
+            return trim(sanitize_text_field($service_type));
+        },
+        explode(',', (string) $value)
+    ));
+
+    return implode(',', array_values(array_unique($service_types)));
+}
+
+/**
+ * Shortcode: [ichronoz_booking_page service_type="Room,Villa"]
  * Renders booking list with single-room selection controls.
  */
-function ichronoz_booking_page_shortcode()
+function ichronoz_booking_page_shortcode($atts = array())
 {
+    $atts = shortcode_atts(array(
+        'service_type' => '',
+    ), (array) $atts, 'ichronoz_booking_page');
+    $service_type = ichronoz_sanitize_service_type_filter($atts['service_type']);
+
     // Load assets only when booking shortcode is present
     ichronoz_enqueue_scripts();
     do_action('ichronoz_rendered_booking_page');
-    return '<div class="ichronoz"><div data-ichronoz-mount="booking"></div></div>';
+    return '<div class="ichronoz"><div data-ichronoz-mount="booking" data-service-type="' . esc_attr($service_type) . '"></div></div>';
 }
 add_shortcode('ichronoz_booking_page', 'ichronoz_booking_page_shortcode');
 
 /**
- * Shortcode: [ichronoz_booking_multi]
+ * Shortcode: [ichronoz_booking_multi service_type="Room,Villa"]
  * Renders booking list with multi-room selection controls.
  */
-function ichronoz_booking_multi_shortcode()
+function ichronoz_booking_multi_shortcode($atts = array())
 {
+    $atts = shortcode_atts(array(
+        'service_type' => '',
+    ), (array) $atts, 'ichronoz_booking_multi');
+    $service_type = ichronoz_sanitize_service_type_filter($atts['service_type']);
+
     ichronoz_enqueue_scripts();
     do_action('ichronoz_rendered_booking_page');
-    return '<div class="ichronoz"><div data-ichronoz-mount="booking" data-enable-multi-select="1"></div></div>';
+    return '<div class="ichronoz"><div data-ichronoz-mount="booking" data-enable-multi-select="1" data-service-type="' . esc_attr($service_type) . '"></div></div>';
 }
 add_shortcode('ichronoz_booking_multi', 'ichronoz_booking_multi_shortcode');
 
 /**
- * Shortcode: [ichronoz_booking]
+ * Shortcode: [ichronoz_booking type="activity-date" service_type="Spa,Tour"]
  * Renders ticket-specific booking flow.
  */
 function ichronoz_booking_shortcode($atts = array())
@@ -2145,13 +2173,15 @@ function ichronoz_booking_shortcode($atts = array())
     $atts = shortcode_atts(array(
         'type' => 'activity-date',
         'accType' => '',
+        'service_type' => '',
     ), (array) $atts, 'ichronoz_booking');
     $acc_type = sanitize_text_field((string) ($atts['type'] !== '' ? $atts['type'] : $atts['accType']));
     if ($acc_type === '') $acc_type = 'activity-date';
+    $service_type = ichronoz_sanitize_service_type_filter($atts['service_type']);
 
     ichronoz_enqueue_scripts();
     do_action('ichronoz_rendered_ticket_booking_page');
-    return '<div class="ichronoz"><div data-ichronoz-mount="ticket-booking" data-acc-type="' . esc_attr($acc_type) . '"></div></div>';
+    return '<div class="ichronoz"><div data-ichronoz-mount="ticket-booking" data-acc-type="' . esc_attr($acc_type) . '" data-service-type="' . esc_attr($service_type) . '"></div></div>';
 }
 add_shortcode('ichronoz_booking', 'ichronoz_booking_shortcode');
 
