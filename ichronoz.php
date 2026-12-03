@@ -3,7 +3,7 @@
 /**
  * Plugin Name: iChronoz Booking Engine
  * Description: Intelegent hotel booking engine by iChronoz
- * Version: 3.1.10
+ * Version: 3.1.11
  * Author: iChronoz
  */
 
@@ -27,6 +27,16 @@ function ichronoz_sanitize_room_group_layout($value)
     return in_array($value, array('small-image', 'regular-image', 'compact-table', 'promo-cards'), true)
         ? $value
         : 'small-image';
+}
+
+/** Sanitize the booking-list presentation. */
+function ichronoz_sanitize_room_card_type($value)
+{
+    $value = sanitize_key((string) $value);
+
+    return in_array($value, array('default', 'room', 'image-card'), true)
+        ? $value
+        : 'default';
 }
 
 /** Clamp the grouped room sticky-header offset to a practical pixel range. */
@@ -93,6 +103,109 @@ function ichronoz_sanitize_grouped_room_details($value)
     $selected = array_map('sanitize_key', $value);
 
     return array_values(array_intersect($allowed, $selected));
+}
+
+/**
+ * Service type flags that can override the default item-detail visibility.
+ *
+ * @return array<string, string>
+ */
+function ichronoz_get_item_detail_service_types()
+{
+    return array(
+        'checkin-out' => 'Accomodation',
+        'activity-date' => 'Activity date',
+        'appointment-date' => 'Appointment date',
+    );
+}
+
+/**
+ * Content sections that apply to a specific service type.
+ *
+ * Meal and nightly-stay information is only rendered for accommodation cards.
+ *
+ * @param string $service_type Service type flag.
+ * @return array<string, string>
+ */
+function ichronoz_get_grouped_room_detail_options_for_service_type($service_type)
+{
+    $options = ichronoz_get_grouped_room_detail_options();
+
+    if ($service_type !== 'checkin-out') {
+        unset($options['meal'], $options['stay-average-rate']);
+    }
+
+    return $options;
+}
+
+/**
+ * Sanitize item-detail visibility overrides keyed by serviceTypeFlag.
+ *
+ * @param mixed $value Submitted option value.
+ * @return array<string, array<int, string>>
+ */
+function ichronoz_sanitize_grouped_room_details_by_service_type($value)
+{
+    if (!is_array($value)) {
+        return array();
+    }
+
+    $profiles = array();
+    foreach (array_keys(ichronoz_get_item_detail_service_types()) as $service_type) {
+        if (array_key_exists($service_type, $value)) {
+            $profile = $value[$service_type];
+            if (is_array($profile) && array_key_exists('_override', $profile) && empty($profile['_override'])) {
+                continue;
+            }
+            if (is_array($profile) && array_key_exists('details', $profile) && empty($profile['_override'])) {
+                continue;
+            }
+            $details = is_array($profile) && array_key_exists('details', $profile)
+                ? $profile['details']
+                : $profile;
+            $allowed = array_keys(ichronoz_get_grouped_room_detail_options_for_service_type($service_type));
+            $profiles[$service_type] = array_values(array_intersect(
+                $allowed,
+                ichronoz_sanitize_grouped_room_details($details)
+            ));
+        }
+    }
+
+    return $profiles;
+}
+
+/**
+ * Sanitize booking-card layouts selected for individual service types.
+ *
+ * @param mixed $value Submitted option value.
+ * @return array<string, array<string, string>>
+ */
+function ichronoz_sanitize_room_layouts_by_service_type($value)
+{
+    if (!is_array($value)) {
+        return array();
+    }
+
+    $profiles = array();
+    foreach (array_keys(ichronoz_get_item_detail_service_types()) as $service_type) {
+        if (!isset($value[$service_type]) || !is_array($value[$service_type])) {
+            continue;
+        }
+        $profile = $value[$service_type];
+        $is_form_submission = array_key_exists('_override', $profile) || array_key_exists('group_layout', $profile);
+        if ($is_form_submission && empty($profile['_override'])) {
+            continue;
+        }
+        $view = ichronoz_sanitize_room_card_type($profile['view'] ?? 'default');
+        $profiles[$service_type] = array(
+            'view' => $view,
+            'groupLayout' => ichronoz_sanitize_room_group_layout(
+                $profile['group_layout'] ?? $profile['groupLayout'] ?? 'small-image'
+            ),
+        );
+    }
+
+    return $profiles;
 }
 
 /**
@@ -374,6 +487,12 @@ function ichronoz_enqueue_scripts()
     $grouped_room_details = ichronoz_sanitize_grouped_room_details(
         get_option('ichronoz_grouped_room_details', array_keys(ichronoz_get_grouped_room_detail_options()))
     );
+    $grouped_room_details_by_service_type = ichronoz_sanitize_grouped_room_details_by_service_type(
+        get_option('ichronoz_grouped_room_details_by_service_type', array())
+    );
+    $room_layouts_by_service_type = ichronoz_sanitize_room_layouts_by_service_type(
+        get_option('ichronoz_room_layouts_by_service_type', array())
+    );
     // HID selector config
     $hid_enabled = get_option('ichronoz_hid_enabled', '0') === '1';
     $hid_options_raw = get_option('ichronoz_hid_options_json', '[]');
@@ -442,10 +561,12 @@ function ichronoz_enqueue_scripts()
         'selectedDayColor' => $selected_day_color,
         'searchButtonColor' => $search_button_color,
         'roomHoverBgColor' => $room_hover_bg_color,
-        'roomCardType' => get_option('ichronoz_room_card_type', 'default'),
+        'roomCardType' => ichronoz_sanitize_room_card_type(get_option('ichronoz_room_card_type', 'default')),
         'roomGroupLayout' => $room_group_layout,
         'flyingCartPosition' => ichronoz_sanitize_flying_cart_position(get_option('ichronoz_flying_cart_position', 'bottom-right')),
         'roomDetails' => $grouped_room_details,
+        'roomDetailsByServiceType' => $grouped_room_details_by_service_type,
+        'roomLayoutsByServiceType' => $room_layouts_by_service_type,
         'autoSearchOnDateApply' => (bool) absint(get_option('ichronoz_auto_search_on_date_apply', '0')),
         'optionalServicesDisplay' => ichronoz_sanitize_optional_services_display(
             get_option('ichronoz_optional_services_display', 'legacy')
@@ -550,6 +671,8 @@ function ichronoz_register_settings()
     add_option('ichronoz_flying_cart_position', 'bottom-right');
     // Optional sections shown inside each grouped rate card.
     add_option('ichronoz_grouped_room_details', array_keys(ichronoz_get_grouped_room_detail_options()));
+    add_option('ichronoz_grouped_room_details_by_service_type', array());
+    add_option('ichronoz_room_layouts_by_service_type', array());
     add_option('ichronoz_optional_services_display', 'legacy');
     add_option('ichronoz_promo_nudge_enabled', '0');
     add_option('ichronoz_promo_nudge_minimum_searches', 3);
@@ -590,7 +713,7 @@ function ichronoz_register_settings()
     register_setting('ichronoz_general_group', 'ichronoz_fab_border_color');
     register_setting('ichronoz_general_group', 'ichronoz_hid_enabled');
     register_setting('ichronoz_general_group', 'ichronoz_hid_options_json');
-    register_setting('ichronoz_general_group', 'ichronoz_room_card_type');
+    register_setting('ichronoz_general_group', 'ichronoz_room_card_type', array('sanitize_callback' => 'ichronoz_sanitize_room_card_type'));
     register_setting(
         'ichronoz_general_group',
         'ichronoz_room_group_layout',
@@ -650,6 +773,15 @@ function ichronoz_register_settings()
     );
     register_setting(
         'ichronoz_general_group',
+        'ichronoz_grouped_room_details_by_service_type',
+        array(
+            'type' => 'array',
+            'sanitize_callback' => 'ichronoz_sanitize_grouped_room_details_by_service_type',
+            'default' => array(),
+        )
+    );
+    register_setting(
+        'ichronoz_general_group',
         'ichronoz_optional_services_display',
         array(
             'type' => 'string',
@@ -680,6 +812,39 @@ function ichronoz_register_settings()
     // New UI options for button rounding
     register_setting('ichronoz_ui_group', 'ichronoz_btn_rounded');
     register_setting('ichronoz_ui_group', 'ichronoz_btn_radius');
+    register_setting('ichronoz_ui_group', 'ichronoz_form_layout');
+    register_setting('ichronoz_ui_group', 'ichronoz_fab_position');
+    register_setting('ichronoz_ui_group', 'ichronoz_fab_transparent');
+    register_setting('ichronoz_ui_group', 'ichronoz_fab_border_color');
+    register_setting('ichronoz_ui_group', 'ichronoz_room_card_type', array('sanitize_callback' => 'ichronoz_sanitize_room_card_type'));
+    register_setting('ichronoz_ui_group', 'ichronoz_room_group_layout', array('sanitize_callback' => 'ichronoz_sanitize_room_group_layout'));
+    register_setting('ichronoz_ui_group', 'ichronoz_room_type_sticky_offset', array('sanitize_callback' => 'ichronoz_sanitize_room_type_sticky_offset'));
+    register_setting('ichronoz_ui_group', 'ichronoz_room_type_sticky_offset_mobile', array('sanitize_callback' => 'ichronoz_sanitize_room_type_sticky_offset'));
+    register_setting('ichronoz_ui_group', 'ichronoz_flying_cart_position', array('sanitize_callback' => 'ichronoz_sanitize_flying_cart_position'));
+    register_setting('ichronoz_ui_group', 'ichronoz_grouped_room_details', array('sanitize_callback' => 'ichronoz_sanitize_grouped_room_details'));
+    register_setting('ichronoz_ui_group', 'ichronoz_grouped_room_details_by_service_type', array('sanitize_callback' => 'ichronoz_sanitize_grouped_room_details_by_service_type'));
+    register_setting('ichronoz_ui_group', 'ichronoz_room_layouts_by_service_type', array('sanitize_callback' => 'ichronoz_sanitize_room_layouts_by_service_type'));
+    register_setting('ichronoz_ui_group', 'ichronoz_optional_services_display', array('sanitize_callback' => 'ichronoz_sanitize_optional_services_display'));
+
+    // Promotions and widgets group.
+    register_setting('ichronoz_promotions_group', 'ichronoz_promo_nudge_enabled', array('sanitize_callback' => 'absint'));
+    register_setting('ichronoz_promotions_group', 'ichronoz_promo_nudge_minimum_searches', array('sanitize_callback' => 'ichronoz_sanitize_promo_minimum_searches'));
+    register_setting('ichronoz_promotions_group', 'ichronoz_promo_nudge_minimum_seconds', array('sanitize_callback' => 'ichronoz_sanitize_promo_minimum_seconds'));
+    register_setting('ichronoz_promotions_group', 'ichronoz_promo_nudge_always_after_time', array('sanitize_callback' => 'absint'));
+    register_setting('ichronoz_promotions_group', 'ichronoz_promo_nudge_delay_ms', array('sanitize_callback' => 'ichronoz_sanitize_promo_delay_ms'));
+    register_setting('ichronoz_promotions_group', 'ichronoz_promo_nudge_show_once', array('sanitize_callback' => 'absint'));
+    register_setting('ichronoz_promotions_group', 'ichronoz_promo_nudge_dismiss_hours', array('sanitize_callback' => 'ichronoz_sanitize_promo_dismiss_hours'));
+    register_setting('ichronoz_promotions_group', 'ichronoz_promo_nudge_maximum_visible', array('sanitize_callback' => 'ichronoz_sanitize_promo_maximum_visible'));
+    register_setting('ichronoz_promotions_group', 'ichronoz_rooms_carousel_subheading', array('sanitize_callback' => 'sanitize_text_field'));
+    register_setting('ichronoz_promotions_group', 'ichronoz_rooms_carousel_button_label', array('sanitize_callback' => 'sanitize_text_field'));
+    register_setting('ichronoz_promotions_group', 'ichronoz_rooms_carousel_autoplay', array('sanitize_callback' => 'ichronoz_sanitize_rooms_carousel_autoplay'));
+    register_setting('ichronoz_promotions_group', 'ichronoz_rooms_carousel_recent_booking_hours', array('sanitize_callback' => 'ichronoz_sanitize_rooms_carousel_recent_booking_hours'));
+    register_setting('ichronoz_promotions_group', 'ichronoz_rooms_carousel_dismissible', array('sanitize_callback' => 'absint'));
+    foreach (array('image', 'badge', 'title', 'stay_period', 'price', 'scarcity', 'neutral_availability', 'button', 'indicators') as $carousel_component) {
+        register_setting('ichronoz_promotions_group', 'ichronoz_rooms_carousel_show_' . $carousel_component, array('sanitize_callback' => 'absint'));
+    }
+    register_setting('ichronoz_promotions_group', 'ichronoz_rooms_carousel_neutral_availability_messages', array('sanitize_callback' => 'sanitize_textarea_field'));
+    register_setting('ichronoz_promotions_group', 'ichronoz_rooms_carousel_position', array('sanitize_callback' => 'ichronoz_sanitize_rooms_carousel_position'));
 
     // Scripts group
     register_setting('ichronoz_scripts_group', 'ichronoz_booking_script');
@@ -841,13 +1006,19 @@ function ichronoz_settings_page()
                 'label' => 'Setup',
                 'icon' => 'dashicons-admin-settings',
                 'title' => 'Booking setup',
-                'description' => 'Configure room presentation, booking connection, loading states, and multiple properties.',
+                'description' => 'Connect iChronoz and choose how searches and properties work.',
             ),
             'ui' => array(
                 'label' => 'Appearance',
                 'icon' => 'dashicons-art',
                 'title' => 'Appearance',
-                'description' => 'Match iChronoz components to your brand using consistent colors and shape controls.',
+                'description' => 'Choose booking layouts, component placement, typography, shapes, and colors.',
+            ),
+            'promotions' => array(
+                'label' => 'Promotions & Widgets',
+                'icon' => 'dashicons-megaphone',
+                'title' => 'Promotions and widgets',
+                'description' => 'Manage promotional suggestions and the rooms carousel shown to guests.',
             ),
             'analytics' => array(
                 'label' => 'Analytics',
@@ -914,6 +1085,8 @@ function ichronoz_settings_page()
                 settings_fields('ichronoz_general_group');
             } elseif ($active_tab === 'ui') {
                 settings_fields('ichronoz_ui_group');
+            } elseif ($active_tab === 'promotions') {
+                settings_fields('ichronoz_promotions_group');
             } elseif ($active_tab === 'scripts') {
                 settings_fields('ichronoz_scripts_group');
             } else {
@@ -926,11 +1099,69 @@ function ichronoz_settings_page()
             <?php if ($active_tab !== 'scripts'): ?>
             <div class="ichz-settings-card">
             <table class="form-table" role="presentation">
-                <?php if ($active_tab === 'general'): ?>
+                <?php if (in_array($active_tab, array('general', 'ui', 'promotions'), true)): ?>
+                    <?php if ($active_tab === 'general'): ?>
                     <tr class="ichz-settings-section">
                         <th colspan="2">
-                            <span class="ichz-settings-section__title">Room and search presentation</span>
-                            <span class="ichz-settings-section__description">Choose how guests search and compare the available rooms.</span>
+                            <span class="ichz-settings-section__title">Connection and booking page</span>
+                            <span class="ichz-settings-section__description">Connect your iChronoz account and define the booking transition experience.</span>
+                        </th>
+                    </tr>
+                    <tr valign="top">
+                        <th scope="row">API Key <span class="ichz-help" aria-label="Help"><span class="dashicons dashicons-editor-help"></span><span class="ichz-tip">Get API key from iChronoz dashboard.</span></span></th>
+                        <td>
+                            <input type="text" name="ichronoz_api_value" value="<?php echo esc_attr(get_option('ichronoz_api_value', 'xxxxx')); ?>" class="regular-text" />
+                            <p class="description">Example: <code>xxxxx</code>
+                                <a href="#" class="button-link" onclick="event.preventDefault(); var i=this.parentNode.previousElementSibling; if(i){ i.value='xxxxx'; }">Reset</a>
+                            </p>
+                        </td>
+                    </tr>
+                    <tr valign="top">
+                        <th scope="row">Booking Page Path <span class="ichz-help" aria-label="Help"><span class="dashicons dashicons-editor-help"></span><span class="ichz-tip">Relative path to the booking page (e.g., /index.php/book).</span></span></th>
+                        <td>
+                            <input type="text" name="ichronoz_booking_path" value="<?php echo esc_attr(get_option('ichronoz_booking_path', '/index.php/book')); ?>" class="regular-text" />
+                            <p class="description">Relative path for the booking page (e.g., /index.php/book or /book). Default: <code>/index.php/book</code>
+                                <a href="#" class="button-link" onclick="event.preventDefault(); var i=this.parentNode.previousElementSibling; if(i){ i.value='/index.php/book'; }">Reset</a>
+                            </p>
+                        </td>
+                    </tr>
+                    <tr valign="top">
+                        <th scope="row">Loading Message (Booking Page) <span class="ichz-help" aria-label="Help"><span class="dashicons dashicons-editor-help"></span><span class="ichz-tip">Shown while searching on booking page. Supports {fromLong}/{toShort} placeholders.</span></span></th>
+                        <td>
+                            <input type="text" name="ichronoz_loading_message" value="<?php echo esc_attr(get_option('ichronoz_loading_message', 'Searching for the best rate within your requested period')); ?>" class="regular-text" />
+                            <p class="description">Use placeholders: {fromLong}, {fromShort}, {toLong}, {toShort}. Default:
+                                <code>Searching for the best rate within your requested period</code>
+                                <a href="#" class="button-link" onclick="event.preventDefault(); var i=this.parentNode.previousElementSibling; if(i){ i.value='Searching for the best rate within your requested period'; }">Reset</a>
+                            </p>
+                        </td>
+                    </tr>
+                    <tr class="ichz-settings-section">
+                        <th colspan="2">
+                            <span class="ichz-settings-section__title">Search behavior</span>
+                            <span class="ichz-settings-section__description">Choose when a search starts after guests select their dates.</span>
+                        </th>
+                    </tr>
+                    <tr valign="top">
+                        <th scope="row">Calendar Apply Behavior
+                            <span class="ichz-help" aria-label="Help"><span class="dashicons dashicons-editor-help"></span>
+                                <span class="ichz-tip">Choose whether applying a date range immediately starts the search or waits for the Search button.</span>
+                            </span>
+                        </th>
+                        <td>
+                            <?php $auto_search_on_date_apply = (string) absint(get_option('ichronoz_auto_search_on_date_apply', '0')); ?>
+                            <select name="ichronoz_auto_search_on_date_apply" id="ichronoz_auto_search_on_date_apply">
+                                <option value="0" <?php selected($auto_search_on_date_apply, '0'); ?>>Manual — require Search button</option>
+                                <option value="1" <?php selected($auto_search_on_date_apply, '1'); ?>>Automatic — search after Apply</option>
+                            </select>
+                            <p class="description">Default: manual. Automatic mode uses the selected dates and the current room, guest, property, and promo-code values.</p>
+                        </td>
+                    </tr>
+                    <?php endif; ?>
+                    <?php if ($active_tab === 'ui'): ?>
+                    <tr class="ichz-settings-section">
+                        <th colspan="2">
+                            <span class="ichz-settings-section__title">Booking page layout</span>
+                            <span class="ichz-settings-section__description">Choose how booking options and supporting details are presented.</span>
                         </th>
                     </tr>
                     <tr valign="top">
@@ -940,10 +1171,11 @@ function ichronoz_settings_page()
                             </span>
                         </th>
                         <td>
-                            <?php $room_view = get_option('ichronoz_room_card_type', 'default'); ?>
+                            <?php $room_view = ichronoz_sanitize_room_card_type(get_option('ichronoz_room_card_type', 'default')); ?>
                             <select name="ichronoz_room_card_type" id="ichronoz_room_card_type">
                                 <option value="default" <?php selected($room_view, 'default'); ?>>Default (flat list)</option>
                                 <option value="room" <?php selected($room_view, 'room'); ?>>Grouped by room type</option>
+                                <option value="image-card" <?php selected($room_view, 'image-card'); ?>>Image cards</option>
                             </select>
                             <p class="description">Default: <code>default</code>
                                 <a href="#" class="button-link" onclick="event.preventDefault(); var s=this.parentNode.previousElementSibling; if(s && s.tagName==='SELECT'){ s.value='default'; s.dispatchEvent(new Event('change')); }">Reset</a>
@@ -955,6 +1187,13 @@ function ichronoz_settings_page()
                     $grouped_room_detail_options = ichronoz_get_grouped_room_detail_options();
                     $selected_grouped_room_details = ichronoz_sanitize_grouped_room_details(
                         get_option('ichronoz_grouped_room_details', array_keys($grouped_room_detail_options))
+                    );
+                    $item_detail_service_types = ichronoz_get_item_detail_service_types();
+                    $grouped_room_details_by_service_type = ichronoz_sanitize_grouped_room_details_by_service_type(
+                        get_option('ichronoz_grouped_room_details_by_service_type', array())
+                    );
+                    $room_layouts_by_service_type = ichronoz_sanitize_room_layouts_by_service_type(
+                        get_option('ichronoz_room_layouts_by_service_type', array())
                     );
                     ?>
                     <tr valign="top" id="ichz-room-details-row">
@@ -978,6 +1217,44 @@ function ichronoz_settings_page()
                                 <button type="button" class="button button-small" data-ichz-checkbox-action="clear" data-ichz-checkbox-target="#ichz-grouped-room-details">Clear</button>
                             </div>
                             <p class="description">Price and booking actions are always visible. Select the additional information guests should see.</p>
+                            <hr style="margin:20px 0;" />
+                            <p><strong>Different details for each service type</strong></p>
+                            <p class="description">Choose which details appear for a specific type of service. Types that are not customized use the main selection above. Each type only shows choices that apply to it.</p>
+                            <?php foreach ($item_detail_service_types as $service_type_flag => $service_type_label): ?>
+                                <?php
+                                $service_type_detail_options = ichronoz_get_grouped_room_detail_options_for_service_type($service_type_flag);
+                                $has_service_type_override = array_key_exists($service_type_flag, $grouped_room_details_by_service_type);
+                                $service_type_details = $has_service_type_override
+                                    ? $grouped_room_details_by_service_type[$service_type_flag]
+                                    : array_values(array_intersect(
+                                        array_keys($service_type_detail_options),
+                                        $selected_grouped_room_details
+                                    ));
+                                $checkbox_id = 'ichz-room-details-' . $service_type_flag;
+                                ?>
+                                <fieldset data-ichz-detail-profile style="margin-top:16px; padding:14px; border:1px solid #dcdcde; border-radius:4px;">
+                                    <legend style="padding:0 6px;"><strong><?php echo esc_html($service_type_label); ?></strong></legend>
+                                    <label style="display:block; margin-bottom:<?php echo $has_service_type_override ? '12px' : '0'; ?>;">
+                                        <input type="checkbox" data-ichz-customize-details name="ichronoz_grouped_room_details_by_service_type[<?php echo esc_attr($service_type_flag); ?>][_override]" value="1" <?php checked($has_service_type_override); ?> />
+                                        Choose different details
+                                    </label>
+                                    <div data-ichz-detail-profile-options <?php echo $has_service_type_override ? '' : 'hidden'; ?>>
+                                        <input type="hidden" name="ichronoz_grouped_room_details_by_service_type[<?php echo esc_attr($service_type_flag); ?>][details][]" value="" />
+                                        <div class="ichz-checkbox-grid" id="<?php echo esc_attr($checkbox_id); ?>">
+                                            <?php foreach ($service_type_detail_options as $detail_key => $detail_label): ?>
+                                                <label class="ichz-checkbox-option">
+                                                    <input type="checkbox" name="ichronoz_grouped_room_details_by_service_type[<?php echo esc_attr($service_type_flag); ?>][details][]" value="<?php echo esc_attr($detail_key); ?>" <?php checked(in_array($detail_key, $service_type_details, true)); ?> />
+                                                    <span><?php echo esc_html($detail_label); ?></span>
+                                                </label>
+                                            <?php endforeach; ?>
+                                        </div>
+                                        <div class="ichz-checkbox-actions">
+                                            <button type="button" class="button button-small" data-ichz-checkbox-action="select" data-ichz-checkbox-target="#<?php echo esc_attr($checkbox_id); ?>">Select all</button>
+                                            <button type="button" class="button button-small" data-ichz-checkbox-action="clear" data-ichz-checkbox-target="#<?php echo esc_attr($checkbox_id); ?>">Clear</button>
+                                        </div>
+                                    </div>
+                                </fieldset>
+                            <?php endforeach; ?>
                         </td>
                     </tr>
                     <tr valign="top" class="ichz-room-group-layout-row" style="<?php echo $room_view === 'room' ? '' : 'display:none;'; ?>">
@@ -1013,6 +1290,50 @@ function ichronoz_settings_page()
                         </td>
                     </tr>
                     <tr valign="top">
+                        <th scope="row">Different layouts by service type</th>
+                        <td>
+                            <p class="description">Choose a different list style for a specific type of service. Types that are not customized use the main layout above.</p>
+                            <?php foreach ($item_detail_service_types as $service_type_flag => $service_type_label): ?>
+                                <?php
+                                $has_layout_override = array_key_exists($service_type_flag, $room_layouts_by_service_type);
+                                $service_layout = $has_layout_override
+                                    ? $room_layouts_by_service_type[$service_type_flag]
+                                    : array('view' => $room_view, 'groupLayout' => $room_group_layout);
+                                ?>
+                                <fieldset data-ichz-layout-profile style="margin-top:16px; padding:14px; border:1px solid #dcdcde; border-radius:4px;">
+                                    <legend style="padding:0 6px;"><strong><?php echo esc_html($service_type_label); ?></strong></legend>
+                                    <label style="display:block; margin-bottom:<?php echo $has_layout_override ? '12px' : '0'; ?>;">
+                                        <input type="checkbox" data-ichz-customize-layout name="ichronoz_room_layouts_by_service_type[<?php echo esc_attr($service_type_flag); ?>][_override]" value="1" <?php checked($has_layout_override); ?> />
+                                        Choose a different layout
+                                    </label>
+                                    <div data-ichz-layout-profile-options <?php echo $has_layout_override ? '' : 'hidden'; ?>>
+                                        <p>
+                                            <label>
+                                                List style
+                                                <select data-ichz-service-room-view name="ichronoz_room_layouts_by_service_type[<?php echo esc_attr($service_type_flag); ?>][view]">
+                                                    <option value="default" <?php selected($service_layout['view'], 'default'); ?>>Flat list</option>
+                                                    <option value="room" <?php selected($service_layout['view'], 'room'); ?>>Grouped by type</option>
+                                                    <option value="image-card" <?php selected($service_layout['view'], 'image-card'); ?>>Image cards</option>
+                                                </select>
+                                            </label>
+                                        </p>
+                                        <p data-ichz-service-group-layout>
+                                            <label>
+                                                Grouped style
+                                                <select name="ichronoz_room_layouts_by_service_type[<?php echo esc_attr($service_type_flag); ?>][group_layout]">
+                                                    <option value="small-image" <?php selected($service_layout['groupLayout'], 'small-image'); ?>>Small image</option>
+                                                    <option value="regular-image" <?php selected($service_layout['groupLayout'], 'regular-image'); ?>>Regular image</option>
+                                                    <option value="compact-table" <?php selected($service_layout['groupLayout'], 'compact-table'); ?>>Compact rate table</option>
+                                                    <option value="promo-cards" <?php selected($service_layout['groupLayout'], 'promo-cards'); ?>>Promo cards</option>
+                                                </select>
+                                            </label>
+                                        </p>
+                                    </div>
+                                </fieldset>
+                            <?php endforeach; ?>
+                        </td>
+                    </tr>
+                    <tr valign="top">
                         <th scope="row">Multi Flying Cart Position
                             <span class="ichz-help" aria-label="Help"><span class="dashicons dashicons-editor-help"></span>
                                 <span class="ichz-tip">Choose the mobile screen corner used by the multi-booking floating cart button.</span>
@@ -1027,10 +1348,10 @@ function ichronoz_settings_page()
                             <p class="description">Mobile multi-booking only. Default: <code>bottom-right</code>.</p>
                         </td>
                     </tr>
-                    <tr valign="top" class="ichz-room-group-layout-row" style="<?php echo $room_view === 'room' ? '' : 'display:none;'; ?>">
-                        <th scope="row">Sticky Room Type Offset
+                    <tr valign="top">
+                        <th scope="row">Sticky Header Offset
                             <span class="ichz-help" aria-label="Help"><span class="dashicons dashicons-editor-help"></span>
-                                <span class="ichz-tip">Set this to the height of your website's sticky header so room-type headings remain visible below it. The WordPress admin bar is added automatically.</span>
+                                <span class="ichz-tip">Set this to the height of your website's sticky header so plugin headers, summaries, and room-type headings remain visible below it. The WordPress admin bar is added automatically.</span>
                             </span>
                         </th>
                         <td>
@@ -1043,7 +1364,7 @@ function ichronoz_settings_page()
                                 Mobile
                                 <input type="number" name="ichronoz_room_type_sticky_offset_mobile" value="<?php echo esc_attr(ichronoz_sanitize_room_type_sticky_offset(get_option('ichronoz_room_type_sticky_offset_mobile', 0))); ?>" min="0" max="300" step="1" class="small-text" /> px
                             </label>
-                            <p class="description">Default: <code>0px</code>. Enter only the website header height; logged-in admin bar height is handled automatically.</p>
+                            <p class="description">Used by booking and ticket sticky headers, summaries, and grouped room headings. Default: <code>0px</code>. Enter only the website header height; the logged-in admin bar is handled automatically.</p>
                         </td>
                     </tr>
                     <tr valign="top">
@@ -1056,21 +1377,6 @@ function ichronoz_settings_page()
                             <p class="description">Default: <code>vertical</code>
                                 <a href="#" class="button-link" onclick="event.preventDefault(); var s=this.parentNode.previousElementSibling; if(s && s.tagName==='SELECT'){ s.value='vertical'; }">Reset</a>
                             </p>
-                        </td>
-                    </tr>
-                    <tr valign="top">
-                        <th scope="row">Calendar Apply Behavior
-                            <span class="ichz-help" aria-label="Help"><span class="dashicons dashicons-editor-help"></span>
-                                <span class="ichz-tip">Choose whether applying a date range immediately starts the search or waits for the Search button.</span>
-                            </span>
-                        </th>
-                        <td>
-                            <?php $auto_search_on_date_apply = (string) absint(get_option('ichronoz_auto_search_on_date_apply', '0')); ?>
-                            <select name="ichronoz_auto_search_on_date_apply" id="ichronoz_auto_search_on_date_apply">
-                                <option value="0" <?php selected($auto_search_on_date_apply, '0'); ?>>Manual — require Search button</option>
-                                <option value="1" <?php selected($auto_search_on_date_apply, '1'); ?>>Automatic — search after Apply</option>
-                            </select>
-                            <p class="description">Default: manual. Automatic mode uses the selected dates and the current room, guest, property, and promo-code values.</p>
                         </td>
                     </tr>
                     <tr valign="top">
@@ -1144,6 +1450,8 @@ function ichronoz_settings_page()
                             </script>
                         </td>
                     </tr>
+                    <?php endif; ?>
+                    <?php if ($active_tab === 'promotions'): ?>
                     <tr class="ichz-settings-section">
                         <th colspan="2">
                             <span class="ichz-settings-section__title">Promo suggestions</span>
@@ -1271,40 +1579,8 @@ function ichronoz_settings_page()
                             <p class="description">Enter one message per line. The carousel randomly displays one non-empty line per room for the current page session. HTML is not allowed. Leave empty to show no neutral reminder text.</p>
                         </td>
                     </tr>
-                    <tr class="ichz-settings-section">
-                        <th colspan="2">
-                            <span class="ichz-settings-section__title">Connection and booking page</span>
-                            <span class="ichz-settings-section__description">Connect your iChronoz account and define the booking transition experience.</span>
-                        </th>
-                    </tr>
-                    <tr valign="top">
-                        <th scope="row">API Key <span class="ichz-help" aria-label="Help"><span class="dashicons dashicons-editor-help"></span><span class="ichz-tip">Get API key from iChronoz dashboard.</span></span></th>
-                        <td>
-                            <input type="text" name="ichronoz_api_value" value="<?php echo esc_attr(get_option('ichronoz_api_value', 'xxxxx')); ?>" class="regular-text" />
-                            <p class="description">Example: <code>xxxxx</code>
-                                <a href="#" class="button-link" onclick="event.preventDefault(); var i=this.parentNode.previousElementSibling; if(i){ i.value='xxxxx'; }">Reset</a>
-                            </p>
-                        </td>
-                    </tr>
-                    <tr valign="top">
-                        <th scope="row">Booking Page Path <span class="ichz-help" aria-label="Help"><span class="dashicons dashicons-editor-help"></span><span class="ichz-tip">Relative path to the booking page (e.g., /index.php/book).</span></span></th>
-                        <td>
-                            <input type="text" name="ichronoz_booking_path" value="<?php echo esc_attr(get_option('ichronoz_booking_path', '/index.php/book')); ?>" class="regular-text" />
-                            <p class="description">Relative path for the booking page (e.g., /index.php/book or /book). Default: <code>/index.php/book</code>
-                                <a href="#" class="button-link" onclick="event.preventDefault(); var i=this.parentNode.previousElementSibling; if(i){ i.value='/index.php/book'; }">Reset</a>
-                            </p>
-                        </td>
-                    </tr>
-                    <tr valign="top">
-                        <th scope="row">Loading Message (Booking Page) <span class="ichz-help" aria-label="Help"><span class="dashicons dashicons-editor-help"></span><span class="ichz-tip">Shown while searching on booking page. Supports {fromLong}/{toShort} placeholders.</span></span></th>
-                        <td>
-                            <input type="text" name="ichronoz_loading_message" value="<?php echo esc_attr(get_option('ichronoz_loading_message', 'Searching for the best rate within your requested period')); ?>" class="regular-text" />
-                            <p class="description">Use placeholders: {fromLong}, {fromShort}, {toLong}, {toShort}. Default:
-                                <code>Searching for the best rate within your requested period</code>
-                                <a href="#" class="button-link" onclick="event.preventDefault(); var i=this.parentNode.previousElementSibling; if(i){ i.value='Searching for the best rate within your requested period'; }">Reset</a>
-                            </p>
-                        </td>
-                    </tr>
+                    <?php endif; ?>
+                    <?php if ($active_tab === 'general'): ?>
                     <tr class="ichz-settings-section">
                         <th colspan="2">
                             <span class="ichz-settings-section__title">Multiple properties</span>
@@ -1336,8 +1612,9 @@ function ichronoz_settings_page()
                             <p class="description">Each entry must include both <code>hid</code> and <code>name</code>. Example: <code>[{&quot;hid&quot;:&quot;123&quot;,&quot;name&quot;:&quot;Main Hotel&quot;},{&quot;hid&quot;:&quot;456&quot;,&quot;name&quot;:&quot;Beach Villas&quot;}]</code></p>
                         </td>
                     </tr>
-                <?php elseif ($active_tab === 'howto'): // How To Use tab 
-                ?>
+                    <?php endif; ?>
+                <?php endif; ?>
+                <?php if ($active_tab === 'howto'): // How To Use tab ?>
                     <tr>
                         <td colspan="2">
                             <div class="ichz-code-panel" style="max-width:920px">
@@ -1375,16 +1652,16 @@ function ichronoz_settings_page()
                                 <h4>Pages</h4>
                                 <ul class="ichz-shortcode-list">
                                     <li>
-                                        <code id="sc-booking-page">[ichronoz_booking_page]</code>
+                                        <code id="sc-booking-page">[ichronoz_booking_page] / [ichronoz_booking_page type="checkin-out"]</code>
                                         <button type="button" class="button button-small" data-copy-target="#sc-booking-page">Copy</button>
                                         <button type="button" class="button button-small" data-view-target="#sc-preview-booking-page" data-view-title="Booking Page Preview">Preview</button>
-                                        — Renders the booking list page. Filter by API <code>serviceTypeName</code> with <code>[ichronoz_booking_page service_type="Room,Villa"]</code>.
+                                        — Renders the booking list page. Filter by service type with <code>type</code>, or by API <code>serviceTypeName</code> with <code>service_type</code>. Example: <code>[ichronoz_booking_page type="activity-date,appointment-date" service_type="Spa,Tour"]</code>.
                                     </li>
                                     <li>
-                                        <code id="sc-booking-page-multi">[ichronoz_booking_multi]</code>
+                                        <code id="sc-booking-page-multi">[ichronoz_booking_multi] / [ichronoz_booking_multi type="activity-date,appointment-date"]</code>
                                         <button type="button" class="button button-small" data-copy-target="#sc-booking-page-multi">Copy</button>
                                         <button type="button" class="button button-small" data-view-target="#sc-preview-booking-page-multi" data-view-title="Booking Multi Preview">Preview</button>
-                                        — Renders the booking list page with multi-room selection controls. Filter by API <code>serviceTypeName</code> with <code>[ichronoz_booking_multi service_type="Room,Villa"]</code>.
+                                        — Renders the booking list page with multiple selections. Filter by service type with <code>type</code>, or by API <code>serviceTypeName</code> with <code>service_type</code>. Example: <code>[ichronoz_booking_multi type="activity-date" service_type="Spa,Tour"]</code>.
                                     </li>
                                     <li>
                                         <code id="sc-ticket-booking">[ichronoz_booking] / [ichronoz_booking type="activity-date"] / [ichronoz_booking type="activity-date,appointment-date"]</code>
@@ -1516,12 +1793,13 @@ function ichronoz_settings_page()
                                     Create a page named <em>Search</em> and insert <code>[ichronoz_search_form]</code>. Create another page named <em>Booking</em> and insert <code>[ichronoz_booking_page]</code>. Optionally add <code>[ichronoz_search_button]</code> to show a floating quick-search button anywhere on the site.
                                 </p>
                                 <h4>Customization</h4>
-                                <p>
-                                    - Colors and layout: adjust under <strong>UI Settings</strong>.<br />
-                                    - Booking path and API key: configure under <strong>General</strong>.<br />
-                                    - Optional scripts for booking/detail pages: add under <strong>Custom Code</strong>.<br />
-                                    - Booking analytics and Google Tag Manager: configure under <strong>Analytics</strong>.
-                                </p>
+                                <ul>
+                                    <li>Layout, colors, and typography: adjust under <strong>Appearance</strong>.</li>
+                                    <li>Booking path and API key: configure under <strong>Setup</strong>.</li>
+                                    <li>Promo suggestions and the rooms carousel: configure under <strong>Promotions &amp; Widgets</strong>.</li>
+                                    <li>Optional scripts for booking/detail pages: add under <strong>Advanced</strong>.</li>
+                                    <li>Booking analytics and Google Tag Manager: configure under <strong>Analytics</strong>.</li>
+                                </ul>
                                 <h4>Notes</h4>
                                 <p>
                                     Assets load automatically on pages where these shortcodes render, or when using the floating search button.
@@ -1529,8 +1807,8 @@ function ichronoz_settings_page()
                             </div>
                         </td>
                     </tr>
-                <?php elseif ($active_tab === 'ui'): // UI Settings tab 
-                ?>
+                <?php endif; ?>
+                <?php if ($active_tab === 'ui'): // Appearance tab ?>
                     <tr class="ichz-settings-section">
                         <th colspan="2">
                             <span class="ichz-settings-section__title">Typography</span>
@@ -1575,8 +1853,8 @@ function ichronoz_settings_page()
                     </tr>
                     <tr class="ichz-settings-section">
                         <th colspan="2">
-                            <span class="ichz-settings-section__title">Shape and detail header</span>
-                            <span class="ichz-settings-section__description">Control corner rounding and the gradient used on detail pages.</span>
+                            <span class="ichz-settings-section__title">Buttons and corners</span>
+                            <span class="ichz-settings-section__description">Choose the corner style used by booking buttons.</span>
                         </th>
                     </tr>
                     <tr valign="top">
@@ -1603,6 +1881,12 @@ function ichronoz_settings_page()
                             <input id="ichronoz_btn_radius" type="text" name="ichronoz_btn_radius" value="<?php echo esc_attr(get_option('ichronoz_btn_radius', '6px')); ?>" class="regular-text" placeholder="6px" />
                             <p class="description">Examples: <code>6px</code>, <code>0.5rem</code>, <code>999px</code>. Default: <code>6px</code>.</p>
                         </td>
+                    </tr>
+                    <tr class="ichz-settings-section">
+                        <th colspan="2">
+                            <span class="ichz-settings-section__title">Detail page header</span>
+                            <span class="ichz-settings-section__description">Choose the colors used at the top of detail pages.</span>
+                        </th>
                     </tr>
                     <tr valign="top">
                         <th scope="row">Detail Header Gradient
@@ -1634,7 +1918,7 @@ function ichronoz_settings_page()
                         </td>
                     </tr> -->
                     <tr valign="top">
-                        <th scope="row">Primary Color <span class="ichz-help" aria-label="Help"><span class="dashicons dashicons-editor-help"></span><span class="ichz-tip">Fill color of the floating search button.</span></span></th>
+                        <th scope="row">Primary Color <span class="ichz-help" aria-label="Help"><span class="dashicons dashicons-editor-help"></span><span class="ichz-tip">Main color used for primary buttons, links, selected dates, and other highlighted elements.</span></span></th>
                         <td>
                             <input type="text" name="ichronoz_search_button_color" value="<?php echo esc_attr(!empty(get_option('ichronoz_search_button_color')) ? get_option('ichronoz_search_button_color') : '#1566d1'); ?>" class="color-picker" />
                             <p class="description">Default: <code>#1566d1</code>
@@ -2130,37 +2414,41 @@ function ichronoz_sanitize_service_type_filter($value)
 }
 
 /**
- * Shortcode: [ichronoz_booking_page service_type="Room,Villa"]
+ * Shortcode: [ichronoz_booking_page type="checkin-out" service_type="Room,Villa"]
  * Renders booking list with single-room selection controls.
  */
 function ichronoz_booking_page_shortcode($atts = array())
 {
     $atts = shortcode_atts(array(
+        'type' => '',
         'service_type' => '',
     ), (array) $atts, 'ichronoz_booking_page');
+    $service_type_flag = ichronoz_sanitize_service_type_filter($atts['type']);
     $service_type = ichronoz_sanitize_service_type_filter($atts['service_type']);
 
     // Load assets only when booking shortcode is present
     ichronoz_enqueue_scripts();
     do_action('ichronoz_rendered_booking_page');
-    return '<div class="ichronoz"><div data-ichronoz-mount="booking" data-service-type="' . esc_attr($service_type) . '"></div></div>';
+    return '<div class="ichronoz"><div data-ichronoz-mount="booking" data-service-type-flag="' . esc_attr($service_type_flag) . '" data-service-type="' . esc_attr($service_type) . '"></div></div>';
 }
 add_shortcode('ichronoz_booking_page', 'ichronoz_booking_page_shortcode');
 
 /**
- * Shortcode: [ichronoz_booking_multi service_type="Room,Villa"]
+ * Shortcode: [ichronoz_booking_multi type="activity-date,appointment-date" service_type="Spa,Tour"]
  * Renders booking list with multi-room selection controls.
  */
 function ichronoz_booking_multi_shortcode($atts = array())
 {
     $atts = shortcode_atts(array(
+        'type' => '',
         'service_type' => '',
     ), (array) $atts, 'ichronoz_booking_multi');
+    $service_type_flag = ichronoz_sanitize_service_type_filter($atts['type']);
     $service_type = ichronoz_sanitize_service_type_filter($atts['service_type']);
 
     ichronoz_enqueue_scripts();
     do_action('ichronoz_rendered_booking_page');
-    return '<div class="ichronoz"><div data-ichronoz-mount="booking" data-enable-multi-select="1" data-service-type="' . esc_attr($service_type) . '"></div></div>';
+    return '<div class="ichronoz"><div data-ichronoz-mount="booking" data-enable-multi-select="1" data-service-type-flag="' . esc_attr($service_type_flag) . '" data-service-type="' . esc_attr($service_type) . '"></div></div>';
 }
 add_shortcode('ichronoz_booking_multi', 'ichronoz_booking_multi_shortcode');
 

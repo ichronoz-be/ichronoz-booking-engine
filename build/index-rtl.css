@@ -598,14 +598,195 @@
   transition: background-color 0.15s ease-in-out;
 }
 
-/* Keep room-sort buttons visually distinct while retaining btn-group semantics. */
-.ichronoz-sort-buttons {
-  gap: 0.5rem;
+/* Image-first room list. Content visibility continues to follow Item details to show. */
+.ichronoz .ichz-room-results-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
 }
 
-.ichronoz-sort-buttons > .btn {
+.ichronoz .ichz-room-results-grid > :not(.ichronoz-room-card--image-card) {
+  grid-column: 1 / -1;
+}
+
+.ichronoz .ichronoz-room-card--image-card {
+  min-width: 0;
+  margin-bottom: 0 !important;
+  overflow: hidden;
+  background: #fff;
+  border: 1px solid var(--bs-border-color, #dee2e6);
+  border-radius: var(--bs-border-radius, 0.5rem);
+  box-shadow: 0 0.2rem 0.6rem rgba(15, 23, 42, 0.08);
+  transition: border-color 160ms ease, box-shadow 160ms ease, transform 160ms ease;
+}
+
+.ichronoz .ichronoz-room-card--image-card:hover {
+  background: #fff;
+  border-color: #b8c2ce;
+  box-shadow: 0 0.55rem 1.4rem rgba(15, 23, 42, 0.11);
+  transform: translateY(-2px);
+}
+
+.ichronoz .ichronoz-room-card--image-card > .row {
+  flex-direction: column;
+  padding: 0 !important;
+}
+
+.ichronoz .ichronoz-room-card--image-card .ichz-room-card__media {
+  width: 100%;
+  min-height: 0;
+  padding: 0;
+  overflow: hidden;
+  background: #e9ecef;
+  border: 0;
+  border-radius: 0 !important;
+  aspect-ratio: 16 / 10;
+}
+
+.ichronoz .ichronoz-room-card--image-card .ichz-room-gallery, .ichronoz .ichronoz-room-card--image-card .ichz-room-gallery__stage, .ichronoz .ichronoz-room-card--image-card .ichz-room-gallery img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 0 !important;
+  -o-object-fit: cover;
+     object-fit: cover;
+}
+
+.ichronoz .ichronoz-room-card--image-card .ichz-room-gallery__stage::before, .ichronoz .ichronoz-room-card--image-card .ichz-room-gallery__stage::after {
+  border-radius: 0 !important;
+}
+
+.ichronoz .ichronoz-room-card--image-card .ichz-room-card__badge {
+  z-index: 2;
+  margin: 1rem;
+  border-radius: 999px;
+}
+
+.ichronoz .ichronoz-room-card--image-card .ichz-room-card__body {
+  display: flex;
+  width: 100%;
+  padding: 1rem !important;
+  background: #fff;
+  border-top: 0;
+}
+
+.ichronoz .ichronoz-room-card--image-card .ichz-room-card__body > .row {
+  flex: 1 1 auto;
+  flex-direction: column;
+  flex-wrap: nowrap;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+}
+
+.ichronoz .ichronoz-room-card--image-card .ichz-room-card__content, .ichronoz .ichronoz-room-card--image-card .ichz-room-card__footer {
+  width: 100%;
+  padding-left: 0;
+  padding-right: 0;
+}
+
+.ichronoz .ichronoz-room-card--image-card .ichz-room-card__content h4, .ichronoz .ichz-ticket-list-card--image-card .card-body > div:first-child button {
+  font-size: 1rem !important;
+  line-height: 1.35;
+}
+
+.ichronoz .ichronoz-room-card--image-card .ichz-rate-detail-links, .ichronoz .ichz-ticket-list-card--image-card .ichz-rate-detail-links {
+  font-size: 0.75rem;
+  line-height: 1.3;
+}
+
+.ichronoz .ichronoz-room-card--image-card .ichz-rate-detail-links .btn, .ichronoz .ichz-ticket-list-card--image-card .ichz-rate-detail-links .btn {
+  font-size: inherit;
+  line-height: inherit;
+}
+
+.ichronoz .ichronoz-room-card--image-card .ichz-room-card__footer {
+  align-items: flex-start !important;
+  margin-top: auto;
+  padding-top: 1rem !important;
+  text-align: right !important;
+  border-top: 1px solid #e5e7eb;
+}
+
+.ichronoz .ichronoz-room-card--image-card .ichz-room-card__footer > .btn, .ichronoz .ichronoz-room-card--image-card .ichz-room-card__footer > .ichz-multi-room-selector {
+  align-self: stretch;
+}
+
+.ichronoz .ichronoz-room-card--image-card .ichz-room-card__footer > .btn, .ichronoz .ichronoz-room-card--image-card .ichz-multi-room-selector__add {
+  min-height: 2.75rem;
+  font-weight: 700;
+}
+
+.ichronoz .ichronoz-room-card--image-card .ichz-room-card__footer .badge {
+  align-self: flex-end !important;
+  margin-right: auto;
+  text-align: left;
+}
+
+.ichronoz .ichronoz-room-card--image-card .ichz-image-card-price, .ichronoz .ichronoz-room-card--image-card .ichz-image-card-price-meta, .ichronoz .ichz-ticket-list-card--image-card .ichz-image-card-price {
+  align-self: flex-end;
+  margin-right: auto;
+  text-align: left;
+}
+
+.ichronoz .ichronoz-room-card--image-card .ichz-room-card__footer > .ichz-tax-included-text, .ichronoz .ichronoz-room-card--image-card .ichz-room-card__footer > a.btn-link {
+  align-self: flex-end;
+  margin-right: auto;
+  text-align: left;
+}
+
+@media (max-width: 991.98px) {
+  .ichronoz .ichz-room-results-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 575.98px) {
+  .ichronoz .ichz-room-results-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Compact segmented control for room sorting. */
+.ichronoz .ichronoz-sort-buttons {
+  display: inline-flex;
+  gap: 0.125rem;
+  padding: 0.1875rem;
+  background: #f1f5f9;
+  border: 1px solid #e2e8f0;
+  border-radius: 0.625rem;
+  box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.04);
+}
+
+.ichronoz .ichronoz-sort-buttons > .btn {
+  min-height: 2rem;
+  padding: 0.35rem 0.7rem;
   margin-right: 0 !important;
-  border-radius: var(--bs-border-radius-sm) !important;
+  color: #64748b;
+  background: transparent;
+  border: 0;
+  border-radius: 0.4375rem !important;
+  box-shadow: none;
+  font-size: 0.8125rem;
+  font-weight: 650;
+  line-height: 1;
+  transition: color 150ms ease, background-color 150ms ease, box-shadow 150ms ease;
+}
+
+.ichronoz .ichronoz-sort-buttons > .btn:hover {
+  color: #1e293b;
+  background: rgba(255, 255, 255, 0.7);
+}
+
+.ichronoz .ichronoz-sort-buttons > .btn.btn-primary {
+  color: #fff;
+  background: var(--bs-primary);
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.16);
+}
+
+.ichronoz .ichronoz-sort-buttons > .btn:focus-visible {
+  outline: 2px solid rgba(13, 110, 253, 0.4);
+  outline-offset: 1px;
 }
 
 .ichronoz .ichz-mobile-app-header, .ichronoz .ichz-search-summary, .ichronoz .ichz-mobile-filter-trigger, .ichronoz .ichz-filter-sheet {
@@ -1096,6 +1277,18 @@
   }
 }
 
+/* Shared booking surface. Keep horizontal spacing on the child sections. */
+.ichronoz .ichz-booking-app {
+  padding-left: 0 !important;
+  padding-right: 0 !important;
+  background: #fff;
+}
+
+.ichronoz .ichz-booking-app > .row {
+  margin-left: 0;
+  margin-right: 0;
+}
+
 /* Mobile app-like booking surface. This only changes presentation; booking data
  * and the existing desktop layout remain untouched. */
 @media (max-width: 575.98px) {
@@ -1104,7 +1297,7 @@
     max-width: 100%;
     padding: 0 !important;
     overflow-x: clip;
-    background: #f3f4f6;
+    background: #fff;
     color: #1f2937;
     -webkit-tap-highlight-color: transparent;
   }
@@ -1687,7 +1880,6 @@
   }
 
   .ichronoz .ichz-room-type-group {
-    margin: 0 0.75rem 0.75rem !important;
     border-radius: 0.875rem !important;
     border-color: rgba(15, 23, 42, 0.08) !important;
     box-shadow: 0 3px 14px rgba(15, 23, 42, 0.07);
@@ -1965,6 +2157,20 @@
 
 .ichronoz .ichz-booking-stepper__connector.is-complete {
   background: rgba(var(--bs-primary-rgb, 13, 110, 253), 0.45);
+}
+
+/* Match the multi-checkout progress spacing to the single booking page. */
+.ichronoz .ichz-multi-checkout-progress {
+  display: flow-root;
+  margin-top: 1rem;
+}
+
+@media (min-width: 992px) {
+  .ichronoz .ichz-multi-checkout-progress {
+    margin-top: 2rem;
+    margin-left: 0.5rem;
+    margin-right: 0.5rem;
+  }
 }
 
 .ichronoz .ichz-multi-checkout-header {
@@ -3186,7 +3392,7 @@
 }
 
 .ichronoz .ichz-multi-summary__totals {
-  /* margin: 0 1.2rem 1rem; */
+  margin-bottom: 1rem;
   padding: 1rem;
   /* border: 1px solid rgba(148, 163, 184, 0.18); */
   /* border-radius: var(--bs-border-radius, 0.5rem); */
@@ -5598,6 +5804,86 @@
   line-height: 1.3;
 }
 
+.ichronoz .ichz-ticket-room-type-heading__copy {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+}
+
+.ichronoz .ichz-ticket-room-type-heading__meta {
+  margin-top: 0.08rem;
+  color: #64748b;
+  font-size: 0.68rem;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.ichronoz .ichz-ticket-room-group__overview img {
+  width: 100%;
+  height: 9rem;
+  -o-object-fit: cover;
+     object-fit: cover;
+}
+
+.ichronoz .ichz-ticket-room-group__rates {
+  display: flex;
+  gap: 0.6rem;
+  flex-direction: column;
+}
+
+.ichronoz .ichz-ticket-room-rate {
+  background: #fff;
+}
+
+@media (min-width: 992px) {
+  .ichronoz .ichz-ticket-room-group--small-image .ichz-ticket-room-group__overview {
+    width: 25%;
+  }
+
+  .ichronoz .ichz-ticket-room-group--small-image .ichz-ticket-room-group__rates {
+    width: 75%;
+  }
+
+  .ichronoz .ichz-ticket-room-group--regular-image .ichz-ticket-room-group__overview, .ichronoz .ichz-ticket-room-group--regular-image .ichz-ticket-room-group__rates, .ichronoz .ichz-ticket-room-group--promo-cards .ichz-ticket-room-group__overview, .ichronoz .ichz-ticket-room-group--promo-cards .ichz-ticket-room-group__rates {
+    width: 100%;
+  }
+
+  .ichronoz .ichz-ticket-room-group--regular-image .ichz-ticket-room-group__overview img, .ichronoz .ichz-ticket-room-group--promo-cards .ichz-ticket-room-group__overview img {
+    height: auto !important;
+    aspect-ratio: 16 / 5;
+  }
+
+  .ichronoz .ichz-ticket-room-group--compact-table .ichz-ticket-room-group__overview {
+    display: none;
+  }
+
+  .ichronoz .ichz-ticket-room-group--compact-table .ichz-ticket-room-group__rates {
+    width: 100%;
+    padding: 0 !important;
+    gap: 0;
+  }
+
+  .ichronoz .ichz-ticket-room-group--compact-table .ichz-ticket-room-rate {
+    border-width: 0 0 1px !important;
+    border-radius: 0 !important;
+  }
+
+  .ichronoz .ichz-ticket-room-group--compact-table .ichz-ticket-room-rate:last-child {
+    border-bottom: 0 !important;
+  }
+
+  .ichronoz .ichz-ticket-room-group--promo-cards .ichz-ticket-room-group__rates {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    padding: 1rem;
+  }
+
+  .ichronoz .ichz-ticket-room-group--promo-cards .ichz-ticket-room-rate {
+    height: 100%;
+    box-shadow: 0 8px 22px rgba(15, 23, 42, 0.07);
+  }
+}
+
 .ichronoz .ichz-room-type-heading__availability {
   display: inline-flex;
   align-items: center;
@@ -6490,6 +6776,24 @@
   line-height: 1.35;
 }
 
+.ichronoz .ichz-room-type-group--promo-cards .ichz-image-card-price, .ichronoz .ichz-room-type-group--promo-cards .ichz-image-card-price-meta {
+  align-self: flex-end;
+  margin-right: auto;
+  text-align: left;
+}
+
+.ichronoz .ichz-room-type-group--promo-cards .ichz-room-card__footer > .ichz-tax-included-text, .ichronoz .ichz-room-type-group--promo-cards .ichz-room-card__footer > a.btn-link {
+  align-self: flex-end;
+  margin-right: auto;
+  text-align: left;
+}
+
+.ichronoz .ichz-room-type-group--promo-cards .ichz-room-card__footer > .badge {
+  align-self: flex-end !important;
+  margin-right: auto;
+  text-align: left;
+}
+
 .ichronoz .ichz-room-type-group--promo-cards .ichronoz-room-card .btn.w-100 {
   align-self: stretch;
 }
@@ -6996,7 +7300,99 @@
 
 /* ticket booking page */
 .ichronoz .ichz-ticket-page {
-  --ichz-ticket-accent: #6ea845;
+  --ichz-ticket-accent: var(--bs-primary, #0d6efd);
+  min-height: 100%;
+  background: #f8fafc;
+}
+
+.ichronoz .ichz-ticket-page-header {
+  display: flex;
+  gap: 1.5rem;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0.75rem 0 1.25rem;
+  padding: 1.25rem 1.5rem;
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  border-radius: 1rem;
+  box-shadow: 0 0.5rem 1.5rem rgba(15, 23, 42, 0.06);
+}
+
+.ichronoz .ichz-ticket-page-header__eyebrow {
+  display: block;
+  margin-bottom: 0.25rem;
+  color: var(--bs-primary, #0d6efd);
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.ichronoz .ichz-ticket-page-header h1 {
+  margin: 0;
+  color: #0f172a;
+  font-size: clamp(1.5rem, 2.4vw, 2.15rem);
+  font-weight: 800;
+  letter-spacing: -0.025em;
+}
+
+.ichronoz .ichz-ticket-page-header p {
+  max-width: 48rem;
+  margin: 0.35rem 0 0;
+  color: #64748b;
+}
+
+.ichronoz .ichz-ticket-page-header__date {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  -moz-column-gap: 0.65rem;
+       column-gap: 0.65rem;
+  min-width: 13rem;
+  padding: 0.75rem 1rem;
+  color: #334155;
+  background: rgba(var(--bs-primary-rgb, 13, 110, 253), 0.06);
+  border: 1px solid rgba(var(--bs-primary-rgb, 13, 110, 253), 0.14);
+  border-radius: 0.75rem;
+}
+
+.ichronoz .ichz-ticket-page-header__date i {
+  grid-row: 1 / 3;
+  align-self: center;
+  color: var(--bs-primary, #0d6efd);
+  font-size: 1.15rem;
+}
+
+.ichronoz .ichz-ticket-page-header__date span {
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.ichronoz .ichz-ticket-page-header__date strong {
+  color: #0f172a;
+  font-size: 0.9rem;
+}
+
+.ichronoz .ichz-ticket-search-panel {
+  border: 1px solid #e2e8f0;
+  border-radius: 0.875rem;
+  box-shadow: 0 0.35rem 1.25rem rgba(15, 23, 42, 0.05);
+}
+
+.ichronoz .ichz-ticket-summary-sticky {
+  top: var(--ichz-room-type-sticky-offset, 0px);
+  z-index: 11;
+}
+
+.admin-bar .ichronoz .ichz-ticket-summary-sticky {
+  top: calc(var(--ichz-room-type-sticky-offset, 0px) + 32px);
+}
+
+@media (max-width: 782px) {
+  .admin-bar .ichronoz .ichz-ticket-summary-sticky {
+    top: calc(var(--ichz-room-type-sticky-offset-mobile, 0px) + 46px);
+  }
 }
 
 .ichronoz .ichz-ticket-title {
@@ -7009,10 +7405,49 @@
 }
 
 .ichronoz .ichz-ticket-list-card {
-  border-radius: 24px;
-  border: 1px solid #e7eaee !important;
+  border-radius: 0.875rem;
+  border: 1px solid #e2e8f0 !important;
   background: #fff;
-  box-shadow: 0 12px 30px rgba(28, 32, 37, 0.08);
+  box-shadow: 0 0.35rem 1.25rem rgba(15, 23, 42, 0.06);
+}
+
+.ichronoz .ichz-ticket-list-card--image-card {
+  border-color: var(--bs-border-color, #dee2e6) !important;
+  border-radius: var(--bs-border-radius, 0.5rem);
+  box-shadow: 0 0.2rem 0.6rem rgba(15, 23, 42, 0.08);
+  transition: border-color 160ms ease, box-shadow 160ms ease, transform 160ms ease;
+}
+
+.ichronoz .ichz-ticket-list-card--image-card:hover {
+  border-color: #b8c2ce !important;
+  box-shadow: 0 0.55rem 1.4rem rgba(15, 23, 42, 0.11);
+  transform: translateY(-2px);
+}
+
+.ichronoz .ichz-ticket-list-card--image-card .ichz-ticket-list-card__image {
+  display: block;
+  height: auto;
+  aspect-ratio: 16 / 10;
+  border-radius: 0 !important;
+}
+
+.ichronoz .ichz-ticket-list-card--image-card > .position-relative, .ichronoz .ichz-ticket-list-card--image-card > .position-relative > button {
+  display: block;
+  margin: 0;
+  line-height: 0;
+  border-radius: 0 !important;
+}
+
+.ichronoz .ichz-ticket-list-card--image-card .card-body {
+  display: flex;
+  flex-direction: column;
+  padding: 1rem !important;
+}
+
+.ichronoz .ichz-ticket-list-card--image-card .ichz-ticket-line--first {
+  margin-top: auto;
+  padding-top: 1rem;
+  border-top: 1px solid #e5e7eb;
 }
 
 .ichronoz .ichz-ticket-list-card__image {
@@ -7020,8 +7455,8 @@
   height: 200px;
   -o-object-fit: cover;
      object-fit: cover;
-  border: 10px solid #f4f6f8;
-  border-radius: 24px;
+  border: 0;
+  border-radius: 0.75rem;
 }
 
 .ichronoz .ichz-ticket-list-card__image--placeholder {
@@ -7031,7 +7466,7 @@
 }
 
 .ichronoz .ichz-ticket-list-card__title {
-  font-size: clamp(1.25rem, 2.2vw, 2rem);
+  font-size: clamp(1.15rem, 1.8vw, 1.5rem);
   line-height: 1.2;
   font-weight: 800;
   color: #131517;
@@ -7072,13 +7507,13 @@
 }
 
 .ichronoz .ichz-ticket-list-card__price {
-  font-size: clamp(1.45rem, 2.4vw, 2.35rem);
+  font-size: clamp(1.3rem, 2vw, 1.8rem);
   font-weight: 900;
   letter-spacing: -0.01em;
 }
 
 .ichronoz .ichz-ticket-list-card__per {
-  font-size: clamp(1.05rem, 1.7vw, 1.75rem);
+  font-size: 0.9rem;
   font-weight: 500;
 }
 
@@ -7090,7 +7525,7 @@
 
 .ichronoz .ichz-ticket-list-card__desc {
   color: #2f363d;
-  font-size: 1.05rem;
+  font-size: 0.95rem;
   line-height: 1.45;
 }
 
@@ -7179,6 +7614,21 @@
 }
 
 @media (max-width: 991.98px) {
+  .ichronoz .ichz-ticket-page {
+    padding: 0 !important;
+  }
+
+  .ichronoz .ichz-ticket-page-header {
+    display: none;
+  }
+
+  .ichronoz .ichz-ticket-page > .ichz-booking-stepper, .ichronoz .ichz-ticket-page > .row {
+    margin-left: 0;
+    margin-right: 0;
+    padding-left: 0.75rem;
+    padding-right: 0.75rem;
+  }
+
   .ichronoz .ichz-ticket-page .card {
     margin-bottom: 0.5rem;
   }
@@ -7190,6 +7640,16 @@
   .ichronoz .ichz-ticket-list-card__image {
     border-width: 8px;
     border-radius: 18px;
+  }
+}
+
+@media (max-width: 575.98px) {
+  .ichronoz .ichz-ticket-page .ichz-mobile-app-header {
+    top: var(--ichz-room-type-sticky-offset-mobile, 0px);
+  }
+
+  .admin-bar .ichronoz .ichz-ticket-page .ichz-mobile-app-header {
+    top: calc(var(--ichz-room-type-sticky-offset-mobile, 0px) + 46px);
   }
 }
 

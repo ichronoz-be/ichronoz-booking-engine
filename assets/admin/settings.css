@@ -146,7 +146,7 @@
     border-radius: 8px;
     box-shadow: 0 1px 1px rgba(0, 0, 0, 0.04);
     margin: 16px 0;
-    overflow: hidden;
+    overflow: visible;
 }
 
 .ichz-settings-card .form-table {

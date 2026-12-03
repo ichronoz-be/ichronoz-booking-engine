@@ -4,6 +4,46 @@ All notable changes to the Ichronoz plugin will be documented in this file.
 
 The format is based on Keep a Changelog, and this project adheres to Semantic Versioning when possible.
 
+## [3.1.11] - 2026-12-03
+
+### Added
+- Added optional booking-list and grouped-layout choices for each service type, while retaining the main layout as the fallback.
+- Added per-`serviceTypeFlag` “Item details to show” profiles for `checkin-out`, `activity-date`, and `appointment-date`, with the existing global selection retained as the default fallback.
+- Hid accommodation-only meal and nightly-stay detail choices from Activity and Appointment settings.
+- Added the `type` filter to `[ichronoz_booking_page]` and `[ichronoz_booking_multi]`, including comma-separated service types.
+
+### Changed
+- Reorganized settings into focused Setup, Appearance, Promotions & Widgets, Analytics, Advanced, and Help tabs.
+- Aligned the `[ichronoz_booking]` checkout visit-date header and price summary with the multi-booking checkout design.
+- Matched grouped ticket headers in `[ichronoz_booking]` with the sticky room-type header behavior used by multi-booking.
+- Applied the Appearance card layout and item-detail choices to Activity and Appointment cards in `[ichronoz_booking]`.
+- Replaced the plain empty ticket message with the guided booking-summary empty state used by multi-booking.
+- Matched the multi-booking checkout progress spacing with the single booking page.
+- Updated the mobile “Complete booking” action to use the same validation and submission as “Proceed to Booking”.
+- Made the mobile booking action guide guests to the first incomplete required field before submission.
+- Added the same guided mobile completion action to the multi-booking checkout.
+- Moved the multi-booking price summary above personal details on mobile while preserving the desktop columns.
+- Removed the redundant checkout header from the multi-booking form; selection remains accessible from the progress steps.
+- Set booking application surfaces to white with no horizontal container padding.
+- Restored bottom spacing below multi-booking summary totals.
+- Moved “Connection and booking page” to the top of the Setup page.
+- Kept service-specific item-detail choices hidden until the user chooses to configure a service type separately.
+- Added `visiting_date=1` to visit-date availability requests from `[ichronoz_booking_page]` and `[ichronoz_booking_multi]` so the API can distinguish them from regular availability searches.
+- Hid selected-date confirmation and remaining-availability labels for services with `serviceTypeNeedSearch=0` because those services do not perform an availability search.
+- Aligned `[ichronoz_booking]` with the shared booking design system through a consistent page header, search panel, loading and feedback states, ticket cards, responsive layout, and checkout language.
+- Added contextual guidance for disabled selection and checkout actions instead of relying on generic validation errors.
+- Added the multi-booking sticky-header pattern to `[ichronoz_booking]`, including configurable site-header offsets, WordPress admin-bar handling, and a sticky desktop price summary.
+- Updated `[ichronoz_booking_multi]` so every non-`checkin-out` service uses a visit-date picker; `serviceTypeNeedSearch` now controls only whether availability must be rechecked before selection.
+- Moved visit-date availability checks ahead of the Add action, with debouncing, stale-request cancellation, short-lived result caching, visible status feedback, retry support, and quantity controls enabled only after confirmation.
+- Updated visit-date availability to use a single request with both `stp` (`serviceTypeFlag`) and `stn` (`serviceTypeName`), match the selected service locally with stable references, and report sold-out, removed-rate, and unavailable-service conditions separately.
+- Limited the visit-date “N remaining” and per-item “N available” urgency messages to availability below five items.
+
+### Fixed
+- Prevented Setup help text from being clipped by the settings card boundary.
+- Scoped the ticket booking font-size utility to the plugin container to prevent it from affecting unrelated WordPress content.
+- Removed an artificial one-day offset when parsing text-formatted visit dates in the multi-booking service picker.
+- Fixed visit dates shifting to the previous day in positive UTC time zones by formatting date-only values from local calendar components instead of converting them through UTC.
+
 ## [3.1.10] - 2026-12-02
 
 ### Added
