@@ -3,7 +3,7 @@
 /**
  * Plugin Name: iChronoz Booking Engine
  * Description: Intelegent hotel booking engine by iChronoz
- * Version: 3.1.11
+ * Version: 3.1.12
  * Author: iChronoz
  */
 
@@ -37,6 +37,16 @@ function ichronoz_sanitize_room_card_type($value)
     return in_array($value, array('default', 'room', 'image-card'), true)
         ? $value
         : 'default';
+}
+
+/** Sanitize a UI corner radius CSS length. */
+function ichronoz_sanitize_ui_radius($value)
+{
+    $value = strtolower(trim((string) $value));
+
+    return preg_match('/^(?:0|(?:\d+(?:\.\d+)?)(?:px|rem|em|%))$/', $value)
+        ? $value
+        : '6px';
 }
 
 /** Clamp the grouped room sticky-header offset to a practical pixel range. */
@@ -415,12 +425,11 @@ function ichronoz_enqueue_scripts()
     );
 
     $layout_option = get_option('ichronoz_form_layout', 'vertical');
-    // New: button rounding options
+    // Shared corner style for structural UI elements.
     $btn_round_enabled = get_option('ichronoz_btn_rounded', '0') === '1';
-    $btn_radius = trim((string) get_option('ichronoz_btn_radius', '6px'));
-    if ($btn_round_enabled && $btn_radius !== '') {
-        $radius = esc_attr($btn_radius);
-        $critical_css_extra =
+    $configured_radius = ichronoz_sanitize_ui_radius(get_option('ichronoz_btn_radius', '6px'));
+    $radius = $btn_round_enabled ? esc_attr($configured_radius) : '0';
+    $critical_css_extra =
             '.ichronoz{' .
             '--bs-border-radius:' . $radius . ';' .
             '--bs-border-radius-sm:' . $radius . ';' .
@@ -429,14 +438,13 @@ function ichronoz_enqueue_scripts()
             '--bs-border-radius-xxl:' . $radius . ';' .
             '--bs-border-radius-2xl:' . $radius . ';' .
             '}' .
-            '.ichronoz .btn,.ichronoz .card,.ichronoz .form-control,.ichronoz .form-select,.ichronoz .input-group-text,.ichronoz .dropdown-menu,.ichronoz .modal-content,.ichronoz .list-group-item,.ichronoz .alert,.ichronoz .ichz-ticket-list-card__image{border-radius:' . $radius . ' !important;}' .
+            '.ichronoz .btn,.ichronoz .card,.ichronoz .form-control,.ichronoz .form-select,.ichronoz .input-group-text,.ichronoz .dropdown-menu,.ichronoz .modal-content,.ichronoz .list-group-item,.ichronoz .alert,.ichronoz [class$="-card"],.ichronoz [class*="-card "],.ichronoz [class$="__card"],.ichronoz [class*="__card "],.ichronoz .row.rounded,.ichronoz .row.rounded-1,.ichronoz .row.rounded-2,.ichronoz .row.rounded-3,.ichronoz .row.rounded-4,.ichronoz .row.rounded-5{border-radius:' . $radius . ' !important;}' .
             '.ichronoz .rounded,.ichronoz .rounded-1,.ichronoz .rounded-2,.ichronoz .rounded-3,.ichronoz .rounded-4,.ichronoz .rounded-5{border-radius:' . $radius . ' !important;}' .
             '.ichronoz .rounded-top{border-top-left-radius:' . $radius . ' !important;border-top-right-radius:' . $radius . ' !important;}' .
             '.ichronoz .rounded-end{border-top-right-radius:' . $radius . ' !important;border-bottom-right-radius:' . $radius . ' !important;}' .
             '.ichronoz .rounded-bottom{border-bottom-right-radius:' . $radius . ' !important;border-bottom-left-radius:' . $radius . ' !important;}' .
             '.ichronoz .rounded-start{border-top-left-radius:' . $radius . ' !important;border-bottom-left-radius:' . $radius . ' !important;}';
-        wp_add_inline_style('ichronoz-react-app-styles', $critical_css_extra);
-    }
+    wp_add_inline_style('ichronoz-react-app-styles', $critical_css_extra);
     $selected_day_color = get_option('ichronoz_selected_day_color', '#0071c2');
     $search_button_color = get_option('ichronoz_search_button_color', '#1566d1');
     $secondary_color = get_option('ichronoz_secondary_color', '#6c757d');
@@ -809,9 +817,9 @@ function ichronoz_register_settings()
             'default' => 100,
         )
     );
-    // New UI options for button rounding
+    // Shared UI corner options (legacy option names retained for compatibility).
     register_setting('ichronoz_ui_group', 'ichronoz_btn_rounded');
-    register_setting('ichronoz_ui_group', 'ichronoz_btn_radius');
+    register_setting('ichronoz_ui_group', 'ichronoz_btn_radius', array('sanitize_callback' => 'ichronoz_sanitize_ui_radius'));
     register_setting('ichronoz_ui_group', 'ichronoz_form_layout');
     register_setting('ichronoz_ui_group', 'ichronoz_fab_position');
     register_setting('ichronoz_ui_group', 'ichronoz_fab_transparent');
@@ -1854,27 +1862,27 @@ function ichronoz_settings_page()
                     <tr class="ichz-settings-section">
                         <th colspan="2">
                             <span class="ichz-settings-section__title">Buttons and corners</span>
-                            <span class="ichz-settings-section__description">Choose the corner style used by booking buttons.</span>
+                            <span class="ichz-settings-section__description">Choose one consistent corner style for cards, rows, fields, and buttons.</span>
                         </th>
                     </tr>
                     <tr valign="top">
-                        <th scope="row">Round Buttons
+                        <th scope="row">Rounded corners
                             <span class="ichz-help" aria-label="Help"><span class="dashicons dashicons-editor-help"></span>
-                                <span class="ichz-tip">Apply rounded corners to all buttons inside the iChronoz UI scope (<code>.ichronoz .btn</code>).</span>
+                                <span class="ichz-tip">Apply the selected corner radius consistently to cards, bordered rows, fields, and buttons.</span>
                             </span>
                         </th>
                         <td>
                             <label>
                                 <input id="ichronoz_btn_rounded" type="checkbox" name="ichronoz_btn_rounded" value="1" <?php checked(get_option('ichronoz_btn_rounded', '0'), '1'); ?> />
-                                <span>Round all</span>
+                                <span>Use rounded corners</span>
                             </label>
-                            <p class="description">Toggle rounded corners for all Bootstrap buttons rendered by the plugin.</p>
+                            <p class="description">When disabled, cards, bordered rows, fields, and buttons use square corners.</p>
                         </td>
                     </tr>
                     <tr valign="top" class="ichz-btn-radius-row">
-                        <th scope="row">Button Border Radius
+                        <th scope="row">Corner radius
                             <span class="ichz-help" aria-label="Help"><span class="dashicons dashicons-editor-help"></span>
-                                <span class="ichz-tip">Radius value used when rounding is enabled. Accepts units like <code>px</code>, <code>rem</code>, <code>em</code>, or <code>%</code>.</span>
+                                <span class="ichz-tip">Radius used throughout the booking interface. Accepts <code>px</code>, <code>rem</code>, <code>em</code>, or <code>%</code>.</span>
                             </span>
                         </th>
                         <td>

@@ -4,6 +4,18 @@ All notable changes to the Ichronoz plugin will be documented in this file.
 
 The format is based on Keep a Changelog, and this project adheres to Semantic Versioning when possible.
 
+## [3.1.12] - 2026-12-04
+
+### Changed
+- Refined the booking-detail property card and price summary with clearer venue identity, service-aware context, stronger price hierarchy, and less repetitive information.
+- Introduced a consistent modal system: optional experiences, room/rate details, policies, and currency tools use desktop drawers and mobile sheets; image viewers and short confirmations retain purpose-built layouts.
+- Unified card, bordered-row, field, and button corner styling under the Appearance corner setting; disabling it now produces square structural UI corners consistently.
+- Redesigned desktop service-category tabs as a stronger full-width content header with clear active indicators and overflow controls that appear only when the tabs exceed the available width.
+
+### Fixed
+- Replaced accommodation-only room, night, stay, guest, and breakfast wording in non-accommodation booking-page summaries with service-aware labels for experiences, appointments, and other services.
+- Moved the optional-experience picker outside result cards so its modal backdrop and panel cover the viewport instead of being clipped by Image card transforms and overflow.
+
 ## [3.1.11] - 2026-12-03
 
 ### Added
@@ -11,8 +23,10 @@ The format is based on Keep a Changelog, and this project adheres to Semantic Ve
 - Added per-`serviceTypeFlag` “Item details to show” profiles for `checkin-out`, `activity-date`, and `appointment-date`, with the existing global selection retained as the default fallback.
 - Hid accommodation-only meal and nightly-stay detail choices from Activity and Appointment settings.
 - Added the `type` filter to `[ichronoz_booking_page]` and `[ichronoz_booking_multi]`, including comma-separated service types.
+- Added an Image cards room-list view that displays up to three cards while respecting the configured item details and corner style.
 
 ### Changed
+- Refined Image cards and grouped Promo cards with integrated media, tighter supporting details, right-aligned pricing, and a more compact professional presentation.
 - Reorganized settings into focused Setup, Appearance, Promotions & Widgets, Analytics, Advanced, and Help tabs.
 - Aligned the `[ichronoz_booking]` checkout visit-date header and price summary with the multi-booking checkout design.
 - Matched grouped ticket headers in `[ichronoz_booking]` with the sticky room-type header behavior used by multi-booking.
