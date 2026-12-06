@@ -4,6 +4,15 @@ All notable changes to the Ichronoz plugin will be documented in this file.
 
 The format is based on Keep a Changelog, and this project adheres to Semantic Versioning when possible.
 
+## [3.1.13] - 2026-12-06
+
+### Changed
+- Show the booking search panel only when the current results include at least one accommodation item, while keeping promotional suggestions independent.
+
+### Fixed
+- Updated multi-booking summaries to use each selected accommodation's own check-in and check-out dates before falling back to the global search dates.
+- Raised the mobile date-range calendar above the sticky property header, floating cart, and theme overlays by correcting its parent stacking context while the calendar is open.
+
 ## [3.1.12] - 2026-12-04
 
 ### Changed

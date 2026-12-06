@@ -7463,6 +7463,20 @@
 
 /* Keep every mobile fullscreen dialog above sticky headers supplied by themes. */
 @media (max-width: 767.98px) {
+  body:has(.ichronoz #date-range-picker-popover) .ichronoz {
+    position: relative;
+    z-index: 2147483000 !important;
+  }
+
+  .ichronoz .ichz-booking-app__search:has(#date-range-picker-popover) {
+    z-index: 2147483001 !important;
+  }
+
+  .ichronoz #date-range-picker-popover {
+    z-index: 2147483002 !important;
+    isolation: isolate;
+  }
+
   body:has(.ichronoz .ichz-modal-backdrop) .ichronoz, body:has(.ichronoz .ichz-services-sheet-backdrop) .ichronoz, body:has(.ichronoz .ichz-image-modal-backdrop) .ichronoz, body:has(.ichronoz .ichz-filter-sheet) .ichronoz, body:has(.ichronoz .ichz-promo-nudge) .ichronoz, body:has(.ichronoz .ichz-cart-modal) .ichronoz, body:has(.ichronoz .modal.show) .ichronoz {
     position: relative;
     z-index: 2147483000 !important;
