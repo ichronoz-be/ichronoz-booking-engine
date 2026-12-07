@@ -4,10 +4,16 @@ All notable changes to the Ichronoz plugin will be documented in this file.
 
 The format is based on Keep a Changelog, and this project adheres to Semantic Versioning when possible.
 
+## [3.1.14] - 2026-12-07
+
+### Fixed
+- Show payment options for Pay at Hotel bookings; mixed bookings use the payment methods supported by every selected item that requires online payment.
+
 ## [3.1.13] - 2026-12-06
 
 ### Changed
 - Show the booking search panel only when the current results include at least one accommodation item, while keeping promotional suggestions independent.
+- Renamed the mixed-service sort option from “Room” to “Name” and updated its accessibility label to describe sorting results rather than rooms.
 
 ### Fixed
 - Updated multi-booking summaries to use each selected accommodation's own check-in and check-out dates before falling back to the global search dates.
