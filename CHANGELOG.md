@@ -4,6 +4,23 @@ All notable changes to the Ichronoz plugin will be documented in this file.
 
 The format is based on Keep a Changelog, and this project adheres to Semantic Versioning when possible.
 
+## [3.1.15] - 2026-12-26
+
+### Added
+- Added a single-date **Visit date** search for booking pages filtered to activities, appointments, or both, along with a compact calendar and date-specific empty state.
+- Added **Setup → Checkout → Pax details** to show or hide optional guest and participant names across all three booking shortcodes. Hidden fields are omitted from booking requests.
+- Added a **Featured offer** above the service tabs for matching `promo` links. The same offer remains visible in its regular category, and the availability request can return other offers.
+
+### Changed
+- Unified the selection and checkout pages for `[ichronoz_booking]` and `[ichronoz_booking_multi]`, including payment options, policy review, and the desktop and mobile booking summaries. Service-only bookings from `[ichronoz_booking]` retain the existing ticket request format.
+- Updated `[ichronoz_booking]` so selecting a non-accommodation service adds it directly to the cart for the confirmed search date and displays a quantity stepper.
+- Updated all booking shortcodes to use `stp` and `stn` from the URL when their corresponding shortcode filters are unset. An unfiltered booking search uses `stp=all`.
+- Refined the availability loading panel and skeleton cards for date-range and single-date searches.
+
+### Fixed
+- Applied the multi-booking payment policy to each selected item, keeping deposit amounts, balance, and compatible payment methods consistent from the cart through submission.
+- Kept availability loading active when a newer search cancels a previous request.
+
 ## [3.1.14] - 2026-12-07
 
 ### Fixed

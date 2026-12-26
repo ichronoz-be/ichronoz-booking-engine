@@ -3,7 +3,7 @@
 /**
  * Plugin Name: iChronoz Booking Engine
  * Description: Intelegent hotel booking engine by iChronoz
- * Version: 3.1.14
+ * Version: 3.1.15
  * Author: iChronoz
  */
 
@@ -576,6 +576,7 @@ function ichronoz_enqueue_scripts()
         'roomDetailsByServiceType' => $grouped_room_details_by_service_type,
         'roomLayoutsByServiceType' => $room_layouts_by_service_type,
         'autoSearchOnDateApply' => (bool) absint(get_option('ichronoz_auto_search_on_date_apply', '0')),
+        'showPaxDetails' => absint(get_option('ichronoz_show_pax_details', '1')) ? '1' : '0',
         'optionalServicesDisplay' => ichronoz_sanitize_optional_services_display(
             get_option('ichronoz_optional_services_display', 'legacy')
         ),
@@ -713,6 +714,7 @@ function ichronoz_register_settings()
     // General group
     register_setting('ichronoz_general_group', 'ichronoz_form_layout');
     register_setting('ichronoz_general_group', 'ichronoz_auto_search_on_date_apply', array('sanitize_callback' => 'absint'));
+    register_setting('ichronoz_general_group', 'ichronoz_show_pax_details', array('sanitize_callback' => 'absint', 'default' => '1'));
     register_setting('ichronoz_general_group', 'ichronoz_api_value');
     register_setting('ichronoz_general_group', 'ichronoz_booking_path');
     register_setting('ichronoz_general_group', 'ichronoz_loading_message');
@@ -1162,6 +1164,22 @@ function ichronoz_settings_page()
                                 <option value="1" <?php selected($auto_search_on_date_apply, '1'); ?>>Automatic — search after Apply</option>
                             </select>
                             <p class="description">Default: manual. Automatic mode uses the selected dates and the current room, guest, property, and promo-code values.</p>
+                        </td>
+                    </tr>
+                    <tr class="ichz-settings-section">
+                        <th colspan="2">
+                            <span class="ichz-settings-section__title">Checkout</span>
+                        </th>
+                    </tr>
+                    <tr valign="top">
+                        <th scope="row"><label for="ichronoz_show_pax_details">Pax details</label></th>
+                        <td>
+                            <?php $show_pax_details = (bool) absint(get_option('ichronoz_show_pax_details', '1')); ?>
+                            <select name="ichronoz_show_pax_details" id="ichronoz_show_pax_details">
+                                <option value="1" <?php selected($show_pax_details, true); ?>>Show</option>
+                                <option value="0" <?php selected($show_pax_details, false); ?>>Hide</option>
+                            </select>
+                            <p class="description">Show optional guest or participant names during checkout on all iChronoz booking pages.</p>
                         </td>
                     </tr>
                     <?php endif; ?>
@@ -2467,12 +2485,11 @@ add_shortcode('ichronoz_booking_multi', 'ichronoz_booking_multi_shortcode');
 function ichronoz_booking_shortcode($atts = array())
 {
     $atts = shortcode_atts(array(
-        'type' => 'activity-date',
+        'type' => '',
         'accType' => '',
         'service_type' => '',
     ), (array) $atts, 'ichronoz_booking');
     $acc_type = sanitize_text_field((string) ($atts['type'] !== '' ? $atts['type'] : $atts['accType']));
-    if ($acc_type === '') $acc_type = 'activity-date';
     $service_type = ichronoz_sanitize_service_type_filter($atts['service_type']);
 
     ichronoz_enqueue_scripts();

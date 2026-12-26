@@ -945,6 +945,11 @@
   align-self: stretch;
 }
 
+.ichronoz .ichz-room-card__footer > .ichz-direct-selection {
+  align-self: flex-end;
+  margin-inline-start: auto;
+}
+
 .ichronoz .ichronoz-room-card--image-card .ichz-room-card__footer > .btn, .ichronoz .ichronoz-room-card--image-card .ichz-multi-room-selector__add {
   min-height: 2.75rem;
   font-weight: 700;
@@ -3754,21 +3759,115 @@
   border-radius: var(--bs-border-radius, 0.5rem);
 }
 
-.ichronoz .ichz-availability-loading__eyebrow {
-  max-width: 720px;
-  display: block;
-  margin: 0 0 0.85rem;
-  color: var(--bs-primary, #0d6efd);
-  font-size: clamp(0.85rem, 1.5vw, 1rem);
-  font-weight: 800;
-  line-height: 1.5;
-  letter-spacing: 0.025em;
+@media (min-width: 768px) {
+  .ichronoz .ichz-ticket-list-card--flat {
+    display: grid;
+    grid-template-columns: minmax(0, 32%) minmax(0, 1fr);
+    align-items: start;
+  }
+
+  .ichronoz .ichz-ticket-list-card--flat .ichz-ticket-list-card__media {
+    padding: 0.75rem;
+  }
+
+  .ichronoz .ichz-ticket-list-card--flat .ichz-ticket-list-card__image {
+    aspect-ratio: 4 / 3;
+    height: auto;
+    -o-object-fit: cover;
+       object-fit: cover;
+    border-radius: var(--bs-border-radius, 0.5rem);
+  }
+}
+
+.ichronoz .ichz-search-form--visit .form-control, .ichronoz .ichz-search-form--visit .form-select, .ichronoz .ichz-search-form--visit > div > button {
+  min-height: 3rem;
+  margin-bottom: 0;
+}
+
+.ichronoz .ichz-search-form--visit > div > button {
+  border-radius: var(--bs-border-radius, 0.5rem);
+}
+
+.ichronoz #date-range-picker-popover.ichz-visit-calendar:not(.bottom-0.end-0.start-0) {
+  width: min(22rem, calc(100vw - 2rem));
+  max-height: calc(100dvh - 2rem);
+  overflow-y: auto;
+}
+
+.ichronoz .ichz-visit-calendar .rdp-mobile-wrap, .ichronoz .ichz-visit-calendar__actions {
+  width: 100%;
+  max-width: 22rem;
+  margin-inline: auto;
+}
+
+.ichronoz .ichz-visit-calendar .rdp {
+  margin: 0;
+}
+
+.ichronoz .ichz-visit-calendar .rdp-months {
+  min-width: 0;
+}
+
+.ichronoz .ichz-visit-calendar .rdp-month {
+  width: 100%;
+}
+
+.ichronoz .ichz-visit-calendar .rdp-table {
+  table-layout: fixed;
+  max-width: none;
+}
+
+.ichronoz .ichz-visit-calendar .rdp-day {
+  max-width: 100%;
+  margin-inline: auto;
+}
+
+.ichronoz .ichz-visit-calendar .my-weekend {
+  background-color: transparent;
+}
+
+.ichronoz .ichz-visit-calendar__actions {
+  display: grid;
+  grid-template-columns: 1fr 2fr;
+  gap: 0.5rem;
+}
+
+.ichronoz .ichz-availability-loading__header {
+  margin-bottom: 1rem;
+  padding: 0.9rem 1rem;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: var(--bs-border-radius, 0.5rem);
+}
+
+.ichronoz .ichz-availability-loading__title {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  margin: 0 0 0.6rem;
+  color: #0f172a;
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.ichronoz .ichz-availability-loading__indicator {
+  flex: none;
+  width: 0.95em;
+  height: 0.95em;
+  border: 2px solid #dbe4ef;
+  border-top-color: var(--bs-primary, #0d6efd);
+  border-radius: 50%;
+  animation: ichz-availability-spin 0.9s linear infinite;
+}
+
+@keyframes ichz-availability-spin {
+  to { transform: rotate(-360deg); }
 }
 
 .ichronoz .ichz-availability-loading__facts {
   display: flex;
   gap: 0.5rem;
-  margin-bottom: 0.85rem;
   align-items: center;
   flex-wrap: wrap;
 }
@@ -3849,6 +3948,17 @@
   background-size: 220% 100%;
   border-radius: 999px;
   animation: ichz-skeleton-shimmer 1.35s ease-in-out infinite;
+}
+
+.ichronoz .ichz-room-skeleton__image.ichz-skeleton-block, .ichronoz .ichz-room-skeleton__button.ichz-skeleton-block {
+  border-radius: 0.5rem;
+}
+
+@media (min-width: 992px) {
+  .ichronoz .ichz-room-skeletons--image { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ichronoz .ichz-room-skeletons--image .ichz-room-skeleton__body { grid-template-columns: minmax(0, 1fr); }
+  .ichronoz .ichz-room-skeletons--image .ichz-room-skeleton__image { height: auto; aspect-ratio: 16 / 9; }
+  .ichronoz .ichz-room-skeletons--image .ichz-room-skeleton__action { display: none; }
 }
 
 @media (max-width: 767.98px) {
@@ -3960,6 +4070,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .ichronoz .ichz-availability-loading__indicator { animation: none; }
   .ichronoz .ichz-skeleton-block {
     animation: none;
     background: #eef1f5;
